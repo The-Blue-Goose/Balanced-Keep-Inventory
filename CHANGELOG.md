@@ -1,5 +1,17 @@
 # Release notes
 
+## [0.2.2 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.2)
+
+**Modpacks can now turn off all configuration commands.** Set `commandsEnabled=false` in `config/balancedkeep.properties` or use **Items → Config commands** in the title-screen editor. Reopen the world or restart the server. Death settings remain available through the menu and files.
+
+- Commands default to on for existing packs. Only `/keepinv` appears in Tab completion. Typed aliases include `/KeepInv`, `/betterkeepinv`, `/betterkeepinventory` and `/bki`.
+- The command switch applies to modern builds starting at 1.19.2. Legacy editions already use files only.
+- [Report mod incompatibilities or request another loader or Minecraft version](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/issues). I welcome requests, but I can’t guarantee I’ll get to every port.
+
+[Download table](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#downloads) · [Command guide](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#commands)
+
+Install one JAR for your loader and Minecraft version. Back up your world before testing the beta.
+
 ## [0.2.1 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.1)
 
 [Choose your download](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#downloads) · [Update cadence](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#update-cadence) · [Configuration](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#configuration-reference)

@@ -18,7 +18,7 @@ def build(v):
  classes=target/'classes'
  shutil.rmtree(target,ignore_errors=True)
  classes.mkdir(parents=True)
- jar=target/('BalancedKeepInventory-Fabric-'+v+'-0.2.1.jar')
+ jar=target/('BalancedKeepInventory-Fabric-'+v+'-0.2.2.jar')
  meta=json.load(open(download('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json',cache/'metamc')))
  data=json.load(open(download(next(x['url'] for x in meta['versions'] if x['id']==v),cache/(v+'.json'))))
  cp=[download(data['downloads']['client']['url'],cache/(v+'.jar'))]
@@ -63,10 +63,24 @@ def build(v):
            Commands.CommandSelection selection, net.minecraft.commands.CommandBuildContext ctx, CallbackInfo ci) {
         Admin.register(dispatcher);
     }
+    // Since 26.4, the suggestion tree is built before the execution tree.
+    @ModifyArg(method="<init>", at=@At(value="INVOKE", target="Lnet/minecraft/commands/ParseBox;fromFullTree(Lcom/mojang/brigadier/CommandDispatcher;)Lnet/minecraft/commands/ParseBox;"), index=0)
+    private com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> balanced$aliases(
+            com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> dispatcher) {
+        Admin.aliases(dispatcher);
+        return dispatcher;
+    }
 }
 '''
    if f.name=='Admin.java':
+    s=s.replace('        aliases(dispatcher);','')
+    # Both 26.4 command trees require a serializable vanilla permission check.
+    s=s.replace('s -> s.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)',
+                'Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)')
+    s=s.replace('s -> SYNCING.get() == null && root.canUse(s)', 'root.getRequirement()')
     s=s.replace('SharedSuggestionProvider.suggestResource(BuiltInRegistries.ITEM.keySet(),b)', 'suggest(BuiltInRegistries.ITEM.keySet(),b)').replace('SharedSuggestionProvider.suggest(options(key),b)', 'suggest(options(key),b)')
+    s=s.replace('com.mojang.brigadier.arguments.StringArgumentType','net.minecraft.commands.arguments.StringArgument').replace('StringArgumentType.', 'StringArgument.')
+    s=re.sub(r'\.suggests\(\(c,b\)->(.*?)\)\s*\.executes', r'.suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server,c,b)->\1))\n                .executes',s,flags=re.S)
     s=s.replace('    public static void register(','''    private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggest(
             Iterable<?> values, com.mojang.brigadier.suggestion.SuggestionsBuilder b) {
         String prefix=b.getRemainingLowerCase();

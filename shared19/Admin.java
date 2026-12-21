@@ -6,6 +6,10 @@ import net.minecraft.commands.*;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import java.util.*;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import com.mojang.brigadier.suggestion.*;
+import com.mojang.brigadier.context.CommandContext;
+import java.util.concurrent.CompletableFuture;
 import static net.minecraft.commands.Commands.*;
 
 public class Admin {
@@ -18,9 +22,38 @@ public class Admin {
             default -> List.of("true","false");
         };
     }
+    private static final com.mojang.brigadier.Command<CommandSourceStack> STATUS =
+        c -> run(c.getSource(),"status","");
+    private static final ThreadLocal<Boolean> SYNCING = new ThreadLocal<>();
+    public static void beginSync() { SYNCING.set(true); }
+    public static void endSync() { SYNCING.remove(); }
+
+    public static void aliases(CommandDispatcher<CommandSourceStack> dispatcher) {
+        var root = dispatcher.getRoot().getChild("keepinv");
+        if (root == null || root.getCommand() != STATUS) return;
+        for (String name : List.of("KeepInv","betterkeepinv","betterkeepinventory","bki")) {
+            if (dispatcher.getRoot().getChild(name) != null) continue;
+            // Exclude aliases from both the client tree and direct Brigadier completions.
+            dispatcher.getRoot().addChild(new LiteralCommandNode<CommandSourceStack>(
+                name, STATUS, s -> SYNCING.get() == null && root.canUse(s), root, null, false) {
+                @Override public CompletableFuture<Suggestions> listSuggestions(
+                        CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
+                    return Suggestions.empty();
+                }
+            });
+        }
+    }
+
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        var root = literal("bki").requires(s -> s.hasPermission(2))
-            .executes(c -> run(c.getSource(),"status",""))
+        try {
+            if (!Boolean.parseBoolean(Rules.read(Rules.path(null)).getProperty("commandsEnabled").trim())) return;
+        } catch (Exception e) {
+            System.err.println("[BalancedKeep] Commands unavailable: "+e);
+            return;
+        }
+        if (dispatcher.getRoot().getChild("keepinv") != null) return;
+        var root = literal("keepinv").requires(s -> s.hasPermission(2))
+            .executes(STATUS)
             .then(literal("reload").executes(c -> run(c.getSource(),"reload","")));
         for (String op : List.of("keep","drop","reset")) {
             root.then(literal(op).then(argument("id",StringArgumentType.greedyString())
@@ -36,13 +69,14 @@ public class Admin {
                 .executes(c->run(c.getSource(),key,StringArgumentType.getString(c,"value").trim()))));
         }
         dispatcher.register(root.then(set));
+        aliases(dispatcher);
     }
     static int run(CommandSourceStack source,String op,String value) {
         try {
             var server = source.getServer();
             if (!op.equals("status")) Rules.reload(server);
             var r = Rules.get(server);
-            if (r == null) throw new IllegalStateException("Check balancedkeep.properties and run /bki reload");
+            if (r == null) throw new IllegalStateException("Check balancedkeep.properties and run /keepinv reload");
             if (!value.isEmpty()) {
                 Properties next = (Properties)r.props.clone();
                 if (Set.of("keep","drop","reset").contains(op)) {

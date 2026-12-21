@@ -11,7 +11,7 @@ import java.util.*;
 public final class Editor extends Panel {
     private record Row(String key,String name,String help,String... options) {}
     private static Row flag(String k,String n,String help) { return new Row(k,n,help,"true","false"); }
-    private static final String IDS = "Comma-separated item IDs, namespace:* or #tags. Use /bki keep or drop for item suggestions.";
+    private static final String IDS = "Comma-separated item IDs, namespace:* or #tags. Use Pick to browse items.";
     private static final String[] TABS = {"Death","Slots","Gear","Items"};
     private static final Row[][] PAGES = {
         {
@@ -38,7 +38,8 @@ public final class Editor extends Panel {
         },{
             new Row("alwaysKeep","Always keep",IDS),
             new Row("alwaysDrop","Always drop","Overrides other protections. "+IDS),
-            new Row("backpackItems","Extra backpacks","Adds to automatic backpack and rucksack name detection. "+IDS)
+            new Row("backpackItems","Extra backpacks","Adds to automatic backpack and rucksack name detection. "+IDS),
+            flag("commandsEnabled","Config commands","Global. Restart the server or reopen your world to apply.")
         }
     };
     private final Screen parent;
@@ -85,6 +86,7 @@ public final class Editor extends Panel {
         int y=top+58;
         for (Row row : PAGES[page]) {
             String key=row.key;
+            if (server!=null && key.equals("commandsEnabled")) continue;
             String value=draft.getProperty(key).trim();
             AbstractWidget widget;
             if (row.options.length>0) {
@@ -116,7 +118,11 @@ public final class Editor extends Panel {
         }
         button(x-48,top+198,96,"Reset page",b->{
             Properties defaults=Rules.defaults();
-            for (Row r:PAGES[page]) draft.setProperty(r.key,defaults.getProperty(r.key));
+            for (Row r:PAGES[page]) {
+                if (r.key.equals("commandsEnabled")) {
+                    if (server==null) draft.setProperty(r.key,"true");
+                } else draft.setProperty(r.key,defaults.getProperty(r.key));
+            }
             error="";init();
         });
         button(x+54,top+198,92,"Save",b->save());
@@ -145,7 +151,7 @@ public final class Editor extends Panel {
         drawCenteredString(g,font,scope,x,top+17,0x84ddc3);
         if (draft!=null) {
             int y=top+64;
-            for (Row row : PAGES[page]) { drawString(g,font,row.name,x-143,y,0xeeeeee); y+=24; }
+            for (Row row : PAGES[page]) { if(server!=null && row.key.equals("commandsEnabled")) continue; drawString(g,font,row.name,x-143,y,0xeeeeee); y+=24; }
         }
         String hint=error.isEmpty()?"Hover for details  •  Percentages range from 0 to 100":error;
         drawCenteredString(g,font,font.plainSubstrByWidth(hint,298),x,top+183,error.isEmpty()?0xbac5d2:0xff8989);

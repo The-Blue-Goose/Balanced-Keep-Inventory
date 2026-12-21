@@ -35,6 +35,7 @@ class EditorTest {
         click(screen,"Slots");
         click(screen,"None");
         click(screen,"Items");
+        click(screen,"On");
         click(screen,"Pick");
         var destination=org.mockito.ArgumentCaptor.forClass(Screen.class);
         verify(mc).setScreen(destination.capture());
@@ -51,6 +52,7 @@ class EditorTest {
         click(screen,"Death");
         click(screen,"Save");
         assertEquals("minecraft:apple",Rules.read(file).getProperty("alwaysKeep"));
+        assertEquals("false",Rules.read(file).getProperty("commandsEnabled"));
         assertEquals("50",Rules.read(file).getProperty("extraKeepPercent"));
         assertEquals("KEEP",Rules.read(file).getProperty("backpackRule"));
         Files.writeString(file,Rules.DEFAULTS);

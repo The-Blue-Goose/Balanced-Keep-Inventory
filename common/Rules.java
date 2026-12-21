@@ -17,6 +17,8 @@ public final class Rules {
     static final String DEFAULTS = """
         # Copied once to each world's balancedkeep.properties
         enabled=true
+        # Global only. Set in config/balancedkeep.properties before starting the server.
+        commandsEnabled=true
         # ALL, DURABILITY, TOOLS_ARMOR, TOOLS, ARMOR, SPECIFIC, NONE
         mode=DURABILITY
         # FULL, PARTIAL (vanilla recoverable points), NONE (normal drops), CUSTOM
@@ -60,18 +62,24 @@ public final class Rules {
         if (Files.notExists(template)) Files.writeString(template, DEFAULTS);
         if (server == null) return template;
         Path world = server.getWorldPath(LevelResource.ROOT).resolve("balancedkeep.properties");
-        if (Files.notExists(world)) Files.copy(template,world);
+        if (Files.notExists(world)) {
+            String text = Files.readString(template);
+            Files.writeString(world,text.replaceAll("(?m)^# Global only[.] Set in config/.*\\R?", "")
+                .replaceAll("(?m)^commandsEnabled=.*\\R?", ""),StandardOpenOption.CREATE_NEW);
+        }
         return world;
     }
     static Properties defaults() {
         Properties props = new Properties();
         try { props.load(new StringReader(DEFAULTS)); }
         catch (IOException impossible) { throw new AssertionError(impossible); }
+        props.remove("commandsEnabled");
         return props;
     }
     static Properties read(Path file) throws IOException {
         Properties p = defaults();
         try (Reader r = Files.newBufferedReader(file)) { p.load(r); }
+        if (file.equals(Path.of("config","balancedkeep.properties"))) p.putIfAbsent("commandsEnabled","true");
         return p;
     }
     static Rules save(Path file, Properties props) throws IOException {
