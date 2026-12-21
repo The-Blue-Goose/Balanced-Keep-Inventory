@@ -1,4 +1,4 @@
-"""Run policy checks against all 14 built JARs. Output SHA-256 sums in build/release."""
+"""Run policy checks against all 29 built JARs. Output SHA-256 sums in build/release."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import hashlib
@@ -10,7 +10,7 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.2.0'
+VERSION = '0.2.1'
 TARGETS = {
     '1.7.10':  {'Forge': 'build'},
     '1.12.2':  {'Forge': 'build'},
@@ -18,8 +18,8 @@ TARGETS = {
     '1.19.2':  {'Forge': 'forge19', 'Fabric': 'fabric19'},
     '1.20.1':  {'Forge': 'forge20', 'NeoForge': 'neo20', 'Fabric': 'fabric20'},
     '1.21.1':  {'Forge': 'forge21', 'NeoForge': 'neo21', 'Fabric': 'fabric21'},
-    '26.1.2':  {'Fabric': 'build'},
-    '26.4.1':  {'Fabric': 'build'},
+    **{f'1.21.{i}': {'Fabric': 'build'} for i in range(2,12)},
+    **{v: {'Fabric': 'build'} for v in ('26.1','26.1.1','26.1.2','26.2','26.3','26.4','26.4.1')},
 }
 RELEASE = ROOT/'build/release'
 
@@ -67,7 +67,7 @@ def main():
     RELEASE.mkdir(parents=True,exist_ok=True)
     sums=[]
     for version, loaders in TARGETS.items():
-        java = 25 if version.startswith('26.') else 21 if version=='1.21.1' else 17 if version.startswith(('1.19.', '1.20.')) else 8
+        java = 25 if version.startswith('26.') else 21 if version.startswith('1.21.') else 17 if version.startswith(('1.19.', '1.20.')) else 8
         for loader, folder in loaders.items():
             name=f'BalancedKeepInventory-{loader}-{version}-{VERSION}.jar'
             if folder=='build':
@@ -80,7 +80,7 @@ def main():
             shutil.copyfile(jar,target)
             sums.append(hashlib.sha256(target.read_bytes()).hexdigest()+'  '+name)
             print('PASS',name,flush=True)
-    assert len(sums)==14
+    assert len(sums)==29
     (RELEASE/'SHA256SUMS.txt').write_text('\n'.join(sorted(sums))+'\n')
 
 

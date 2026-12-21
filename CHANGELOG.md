@@ -1,5 +1,17 @@
 # Release notes
 
+## [0.2.1 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.1)
+
+[Choose your download](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#downloads) · [Update cadence](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#update-cadence) · [Configuration](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#configuration-reference)
+
+**Fabric now covers all 18 stable Minecraft releases from 1.21.1 through 26.4.1.** This update adds 15 separate builds for 1.21.2 through 1.21.11, 26.1, 26.1.1, 26.2, 26.3 and 26.4. All earlier targets remain available.
+
+- Fabric follows stable game releases, including patches. Forge and NeoForge follow major modpack versions. Legacy maintenance focuses on critical fixes.
+- Install one JAR for your exact loader and game version. Remove the previous JAR and keep your existing settings. Use Java 21 for 1.21.x and Java 25 for 26.x.
+- All 29 JARs passed metadata and retention policy checks. The added Fabric builds reached dedicated server settings initialization with the player, command and server classes loaded. Client screens, live death and respawn, and third-party integrations still need in-game testing on these new versions.
+
+Back up your world before testing this beta. Leave vanilla Keep Inventory off to enable filtering.
+
 ## [0.2.0 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.0)
 
 **First public release.** Choose one of the 14 native JARs from the [download table](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#downloads). The mod is enabled by default. Leave vanilla Keep Inventory off.

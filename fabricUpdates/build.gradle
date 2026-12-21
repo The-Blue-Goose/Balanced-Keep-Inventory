@@ -1,0 +1,12 @@
+plugins { id 'fabric-loom' version '1.15.5' }
+version='0.2.1'
+group='dev.balanced'
+base.archivesName="BalancedKeepInventory-Fabric-${game}"
+java.toolchain.languageVersion=JavaLanguageVersion.of(21)
+repositories { maven { url='https://maven.terraformersmc.com/releases/' } }
+dependencies {
+    minecraft "com.mojang:minecraft:${game}"
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.18.4'
+    modCompileOnly("com.terraformersmc:modmenu:${menu}") { transitive=false }
+}

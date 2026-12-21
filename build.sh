@@ -2,10 +2,11 @@
 set -eu
 cd "$(dirname "$0")"
 if [ "$#" = 0 ]; then
-    set -- fabric15 fabric19 fabric20 fabric21 forge19 forge20 forge21 neo20 neo21 legacy fabric26
+    set -- fabric15 fabric19 fabric20 fabric21 forge19 forge20 forge21 neo20 neo21 legacy fabricUpdates fabric26
 fi
 for target in "$@"; do
     case "$target" in
+        fabricUpdates) python3 build21.py ;;
         fabric26)
             if [ -n "${JAVA25_HOME:-}" ]; then
                 PATH="$JAVA25_HOME/bin:$PATH" python3 build26.py

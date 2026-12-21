@@ -11,21 +11,25 @@ def download(url,path):
   sp.run(['curl','-fsSL','--retry','2',url,'-o',temp],check=True)
   temp.replace(path)
  return path
+VERSIONS = ('26.1','26.1.1','26.1.2','26.2','26.3','26.4','26.4.1')
 def build(v):
- if v not in ('26.1.2','26.4.1'): raise ValueError('Expected 26.1.2 or 26.4.1')
+ if v not in VERSIONS: raise ValueError(v)
  target=P('build')/v
  classes=target/'classes'
  shutil.rmtree(target,ignore_errors=True)
  classes.mkdir(parents=True)
- jar=target/('BalancedKeepInventory-Fabric-'+v+'-0.2.0.jar')
+ jar=target/('BalancedKeepInventory-Fabric-'+v+'-0.2.1.jar')
  meta=json.load(open(download('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json',cache/'metamc')))
  data=json.load(open(download(next(x['url'] for x in meta['versions'] if x['id']==v),cache/(v+'.json'))))
  cp=[download(data['downloads']['client']['url'],cache/(v+'.jar'))]
  urls=[a['downloads']['artifact']['url'] for a in data['libraries'] if a['name'].split(':')[1] in ('datafixerupper','brigadier','guava','joml','fastutil','gson','slf4j-api','authlib')]
  urls+=['https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.15.5+mixin.0.8.7/sponge-mixin-0.15.5+mixin.0.8.7.jar',
- {'26.1.2':'https://cdn.modrinth.com/data/mOgUt4GM/versions/CKhti9T9/modmenu-18.1.0-beta.2.jar','26.4.1':'https://cdn.modrinth.com/data/mOgUt4GM/versions/YGfRZrvk/modmenu-22.0.0-rc.3.jar'}[v]]
+ {'26.2':'https://cdn.modrinth.com/data/mOgUt4GM/versions/tYTaNv6M/modmenu-20.0.5.jar',
+ '26.3':'https://cdn.modrinth.com/data/mOgUt4GM/versions/l3vdx2pJ/modmenu-21.0.3.jar',
+ '26.1':'https://cdn.modrinth.com/data/mOgUt4GM/versions/CKhti9T9/modmenu-18.1.0-beta.2.jar',
+ '26.4':'https://cdn.modrinth.com/data/mOgUt4GM/versions/YGfRZrvk/modmenu-22.0.0-rc.3.jar'}[v[:4]]]
  with ThreadPoolExecutor(6) as pool: cp+=list(pool.map(lambda url:download(url,cache/url.split('/')[-1]),urls))
- latest=v=='26.4.1'
+ latest=v.startswith('26.4')
  for f in [*P('common').glob('*.java'),P('mc21/Version.java'),P('mc21/Panel.java'),P('fabric21/src/main/java/Menu.java')]:
   s=f.read_text()
   s=s.replace('world.level.GameRules','world.level.gamerules.GameRules').replace('getBoolean(GameRules.RULE_KEEPINVENTORY)','get(GameRules.KEEP_INVENTORY)').replace('getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_KEEPINVENTORY)','get(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY)')
@@ -43,11 +47,15 @@ def build(v):
   s=re.sub(r'GuiGraphicsExtractor g,int mx,int my,float delta','GuiGraphicsExtractor g',s)
   s=re.sub(r'if \(number\) field.setFilter.*','',s)
   s=re.sub(r'0x([a-f0-9]{6})\b',r'0xff\1',s)
+  if not v.startswith('26.1'):
+   s=s.replace('minecraft.setScreen(','minecraft.gui.setScreen(')
+  if (latest or v=='26.3') and f.name=='PlayerMixin.java':
+   s=s.replace(',false);',',false,net.minecraft.util.Prediction.SERVER_ONLY);')
   if not latest:
    s=s.replace('extractRenderState(GuiGraphicsExtractor g)','extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta)').replace('super.extractRenderState(g)','super.extractRenderState(g,mx,my,delta)')
   if latest:
-   s=s.replace('row.visible=offset+i<results.size();','row.setVisible(offset+i<results.size());').replace('if(row.visible)','if(row.isVisible())').replace('minecraft.setScreen(','minecraft.gui.setScreen(')
-   if f.name=='PlayerMixin.java':s=s.replace(',false);',',false,net.minecraft.util.Prediction.SERVER_ONLY);')
+   s=s.replace('row.visible=offset+i<results.size();','row.setVisible(offset+i<results.size());').replace('if(row.visible)','if(row.isVisible())')
+
    s=s.replace('GuiGraphicsExtractor g,int x,int y,float delta','GuiGraphicsExtractor g')
    if f.name=='CommandsMixin.java':
     s=s[:s.index('    @Inject')]+'''    @Inject(method="registerVanillaCommands",at=@At("RETURN"))
@@ -80,4 +88,4 @@ def build(v):
    if f.is_file():z.write(f,f.relative_to(classes))
  print(jar)
 if __name__=='__main__':
- for v in sys.argv[1:] or ['26.1.2','26.4.1']:build(v)
+ for v in sys.argv[1:] or VERSIONS:build(v)
