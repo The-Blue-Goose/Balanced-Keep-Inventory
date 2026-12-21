@@ -8,7 +8,7 @@ With the defaults, a player who dies at level 30 keeps their damageable pickaxe 
 
 ## Downloads
 
-Choose **one JAR** for the exact Minecraft version and loader. Each version number in the loader columns links to its download and shows the loader build used for that target. A dash means no build is offered. The all-builds ZIP is for pack developers. Extract only the JAR you need.
+Choose **one JAR** for the exact Minecraft version and loader. The loader columns show the tested loader versions. For Current builds, expand the list below the table to download your exact Minecraft version. A dash means no build is offered. The all-builds ZIP is for pack developers. Extract only the JAR you need.
 
 | Track | Minecraft | Fabric | Forge | NeoForge | Java |
 | --- | --- | --- | --- | --- | --- |
@@ -18,29 +18,22 @@ Choose **one JAR** for the exact Minecraft version and loader. Each version numb
 | Modpack | 1.19.2 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.19.2-0.2.3.jar) | [43.4.0](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Forge-1.19.2-0.2.3.jar) | — | 17 |
 | Modpack | 1.20.1 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.20.1-0.2.3.jar) | [47.4.5](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Forge-1.20.1-0.2.3.jar) | [47.1.106](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-NeoForge-1.20.1-0.2.3.jar) | 17 |
 | Modpack | 1.21.1 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.1-0.2.3.jar) | [52.1.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Forge-1.21.1-0.2.3.jar) | [21.1.211](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-NeoForge-1.21.1-0.2.3.jar) | 21 |
-| Current | 1.21.2 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.2-0.2.3.jar) | — | — | 21 |
-| Current | 1.21.3 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.3-0.2.3.jar) | — | — | 21 |
-| Current | 1.21.4 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.4-0.2.3.jar) | — | — | 21 |
-| Current | 1.21.5 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.5-0.2.3.jar) | — | — | 21 |
-| Current | 1.21.6 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.6-0.2.3.jar) | — | — | 21 |
-| Current | 1.21.7 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.7-0.2.3.jar) | — | — | 21 |
-| Current | 1.21.8 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.8-0.2.3.jar) | — | — | 21 |
-| Current | 1.21.9 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.9-0.2.3.jar) | — | — | 21 |
-| Current | 1.21.10 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.10-0.2.3.jar) | — | — | 21 |
-| Current | 1.21.11 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.11-0.2.3.jar) | — | — | 21 |
-| Current | 26.1 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-26.1-0.2.3.jar) | — | — | 25 |
-| Current | 26.1.1 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-26.1.1-0.2.3.jar) | — | — | 25 |
-| Current | 26.1.2 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-26.1.2-0.2.3.jar) | — | — | 25 |
-| Current | 26.2 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-26.2-0.2.3.jar) | — | — | 25 |
-| Current | 26.3 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-26.3-0.2.3.jar) | — | — | 25 |
-| Current | 26.4 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-26.4-0.2.3.jar) | — | — | 25 |
-| Current | 26.4.1 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-26.4.1-0.2.3.jar) | — | — | 25 |
+| Current | 1.21.2 – 26.4.1 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.3) | — | — | 21 (1.21.x) / 25 (26.x) |
+
+<details>
+<summary>Download a Current Fabric build by Minecraft version</summary>
+
+**Java 21** · [1.21.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.2-0.2.3.jar) · [1.21.3](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.3-0.2.3.jar) · [1.21.4](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.4-0.2.3.jar) · [1.21.5](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.5-0.2.3.jar) · [1.21.6](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.6-0.2.3.jar) · [1.21.7](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.7-0.2.3.jar) · [1.21.8](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.8-0.2.3.jar) · [1.21.9](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.9-0.2.3.jar) · [1.21.10](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.10-0.2.3.jar) · [1.21.11](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.11-0.2.3.jar)
+
+**Java 25** · [26.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-26.1-0.2.3.jar) · [26.1.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-26.1.1-0.2.3.jar) · [26.1.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-26.1.2-0.2.3.jar) · [26.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-26.2-0.2.3.jar) · [26.3](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-26.3-0.2.3.jar) · [26.4](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-26.4-0.2.3.jar) · [26.4.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-26.4.1-0.2.3.jar)
+
+</details>
 
 ## Update cadence
 
 | Loader | When to expect updates |
 | --- | --- |
-| **Fabric** | We target every stable Minecraft Java release, including patches, as the game updates and compatible tooling becomes available. The current download table has a separate JAR for every release from 1.21.1 through 26.4.1. |
+| **Fabric** | We target every stable Minecraft Java release, including patches, as the game updates and compatible tooling becomes available. We offer a separate JAR for every release from 1.21.1 through 26.4.1. |
 | **Forge** | We target major versions adopted by modpacks. Feature updates and compatibility fixes focus on 1.19.2, 1.20.1 and 1.21.1. |
 | **NeoForge** | We follow major modpack versions alongside Forge wherever NeoForge is available, currently 1.20.1 and 1.21.1. |
 
