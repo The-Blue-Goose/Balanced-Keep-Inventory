@@ -30,8 +30,9 @@ public final class Rules {
         backpackRule=NONE
         backpackItems=#c:backpacks,#forge:backpacks,#travelersbackpack:custom_travelers_backpack,#usefulbackpacks:backpack
         keepAccessories=true
-        # Extra protections, including in SPECIFIC mode. Comma-separated IDs, namespace:* or #tags
+        # Preset protections and additive item whitelist. Comma-separated IDs, namespace:* or #tags
         alwaysKeep=
+        itemWhitelist=
         alwaysDrop=
         toolItems=
         armorItems=
@@ -39,8 +40,13 @@ public final class Rules {
         keepOffhand=false
         keepWornArmor=false
         respectVanishing=true
-        # Percent of maximum durability lost on retained vanilla inventory items. Never breaks them.
+        # Percent of maximum durability lost on retained damageable inventory items.
         wearPercent=0
+        # Share of retained damageable items selected for the tax
+        wearCoveragePercent=100
+        protectFromBreaking=true
+        # Remaining uses when protection is on. Never repairs gear.
+        minimumDurability=2
         # Use normal vanilla death for direct player kills
         vanillaPvp=false
         """;
@@ -52,9 +58,9 @@ public final class Rules {
     final Properties props = new Properties();
     final Mode mode;
     public final XP xp;
-    public final int percent, wear;
+    public final int percent, wear, wearCoverage, wearFloor;
     final boolean enabled, accessories, hotbar, offhand, worn, vanishing, pvp;
-    final Set<String> keep, drop, tools, armor;
+    final Set<String> keep, whitelist, drop, tools, armor;
 
     static Path path(MinecraftServer server) throws IOException {
         Path template = Path.of("config","balancedkeep.properties");
@@ -103,9 +109,14 @@ public final class Rules {
         mode = Mode.valueOf(value("mode").toUpperCase(Locale.ROOT));
         xp = XP.valueOf(value("experience").toUpperCase(Locale.ROOT));
         percent = number("percent"); wear = number("wearPercent");
+        wearCoverage = number("wearCoveragePercent");
+        int floor = Integer.parseInt(value("minimumDurability"));
+        if (floor < 1) throw new IllegalArgumentException("minimumDurability");
+        wearFloor = flag("protectFromBreaking") ? floor : 0;
         enabled = flag("enabled"); accessories = flag("keepAccessories");
         hotbar = flag("keepHotbar"); offhand = flag("keepOffhand");
         worn = flag("keepWornArmor"); vanishing = flag("respectVanishing"); pvp = flag("vanillaPvp");
+        whitelist = entries("itemWhitelist");
         keep = entries("alwaysKeep"); drop = entries("alwaysDrop");
         tools = entries("toolItems"); armor = entries("armorItems");
     }
@@ -171,7 +182,7 @@ public final class Rules {
     public int decision(ItemStack stack, int slot) {
         if (stack.isEmpty() || (vanishing && Version.vanishes(stack)) || forcedDrop(stack)) return -1;
         if (backpackRule == Backpack.KEEP && backpack(stack)) return 1;
-        if (matches(keep,stack) || (slot < 0 && accessories) || (slot >= 0 && slot < 9 && hotbar)
+        if (matches(keep,stack) || matches(whitelist,stack) || (slot < 0 && accessories) || (slot >= 0 && slot < 9 && hotbar)
                 || (slot == 40 && offhand) || (slot >= 36 && slot <= 39 && worn)) return 1;
         if (mode == Mode.ALL) return 1;
         if (mode == Mode.DURABILITY) return stack.isDamageableItem() ? 1 : 0;

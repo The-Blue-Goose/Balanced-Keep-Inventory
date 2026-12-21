@@ -4,7 +4,7 @@ dependencies {
  mappings loom.officialMojangMappings()
  modImplementation 'net.fabricmc:fabric-loader:0.16.14'
 }
-version='0.2.2'
+version='0.2.3'
 group='dev.balanced'
 base.archivesName='balancedkeep-fabric19-1.19.2'
 java.toolchain.languageVersion=JavaLanguageVersion.of(17)

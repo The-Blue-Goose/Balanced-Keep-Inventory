@@ -49,12 +49,47 @@ class EditorTest {
         click(picker,"[ ]  minecraft:apple");
         click(picker,"Apply");
         click(screen,"Gear");
+        click(screen,"Tax");
+        var fields=screen.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).toList();
+        assertEquals(3,fields.size());
+        assertFalse(fields.get(1).visible);
+        assertFalse(fields.get(2).visible);
+        fields.get(0).setValue("4");
+        assertTrue(fields.get(1).visible);
+        assertTrue(fields.get(2).visible);
+        fields.get(2).setValue("1500");
+        click(screen,"On");
+        assertFalse(fields.get(2).visible);
+        click(screen,"Off");
+        assertTrue(fields.get(2).visible);
+        fields.get(1).setValue("0");
+        assertFalse(fields.get(2).visible);
+        fields.get(1).setValue("50");
+        assertTrue(fields.get(2).visible);
         click(screen,"Death");
         click(screen,"Save");
+        assertEquals("1500",Rules.read(file).getProperty("minimumDurability"));
+        assertEquals("50",Rules.read(file).getProperty("wearCoveragePercent"));
         assertEquals("minecraft:apple",Rules.read(file).getProperty("alwaysKeep"));
         assertEquals("false",Rules.read(file).getProperty("commandsEnabled"));
         assertEquals("50",Rules.read(file).getProperty("extraKeepPercent"));
         assertEquals("KEEP",Rules.read(file).getProperty("backpackRule"));
         Files.writeString(file,Rules.DEFAULTS);
+    }
+
+    @Test void dependencies() {
+        var p=Rules.defaults();
+        for(String k:java.util.List.of("percent","toolItems","armorItems","backpackItems","minimumDurability"))
+            assertFalse(Editor.visible(p,k,true));
+        p.setProperty("experience","CUSTOM");
+        p.setProperty("mode","TOOLS_ARMOR");
+        p.setProperty("backpackRule","DROP");
+        for(String k:java.util.List.of("percent","toolItems","armorItems","backpackItems"))
+            assertTrue(Editor.visible(p,k,true));
+        p.setProperty("mode","ALL");
+        assertFalse(Editor.visible(p,"extraKeepPercent",true));
+        p.setProperty("enabled","false");
+        for(String k:p.stringPropertyNames()) assertEquals(k.equals("enabled"),Editor.visible(p,k,false));
+        assertTrue(Editor.visible(p,"commandsEnabled",true));
     }
 }

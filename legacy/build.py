@@ -28,13 +28,13 @@ def build(v):
  init='''@Mod.EventHandler public void init(%s.common.event.FMLInitializationEvent event) {
         MinecraftForge.EVENT_BUS.register(this);
     }'''%fml
- mod='@Mod(modid="balancedkeep",name="Balanced Keep Inventory",version="0.2.2",acceptableRemoteVersions="*")'
+ mod='@Mod(modid="balancedkeep",name="Balanced Keep Inventory",version="0.2.3",acceptableRemoteVersions="*")'
  if modern:
   mod='@Mod("balancedkeep")';init='public Balanced() { MinecraftForge.EVENT_BUS.register(this); }'
   (classes/'META-INF').mkdir()
   (classes/'META-INF/mods.toml').write_text(P('neo20/src/main/resources/META-INF/mods.toml').read_text().replace('1.20.1',v).replace('[47,','[31,'))
  else:
-  (classes/'mcmod.info').write_text(json.dumps([dict(modid='balancedkeep',name='Balanced Keep Inventory',version='0.2.2',mcversion=v)]))
+  (classes/'mcmod.info').write_text(json.dumps([dict(modid='balancedkeep',name='Balanced Keep Inventory',version='0.2.3',mcversion=v)]))
  tool=['Tool','Sword','Bow','Shears','FishingRod','FlintAndSteel']+([] if old else ['Shield'])+(['Crossbow','Trident'] if modern else [])
  def types(names):return ' || '.join('item instanceof '+(i+'Item' if modern else 'Item'+i) for i in names)
  keys=dict(DROP='ItemEntity' if modern else 'EntityItem',PLAYER='PlayerEntity' if modern else 'EntityPlayer',
@@ -55,8 +55,8 @@ def build(v):
  if old:policy=policy.replace('return l<17?l*(l+6d):l<32?2.5*l*l-40.5*l+360:4.5*l*l-162.5*l+2220;', 'return l<=16?17d*l:l<=31?1.5*l*l-29.5*l+360:3.5*l*l-151.5*l+2220;')
  (out/'Legacy.java').write_text(policy)
  shutil.copy('legacy/defaults.properties',classes/'balancedkeep-defaults.properties')
- sp.run(['javac','--release','8','-proc:none','-cp',os.pathsep.join(map(str,jars)),'-d',classes,out/'Balanced.java',out/'Legacy.java'],check=True)
- with zipfile.ZipFile(out/('BalancedKeepInventory-Forge-'+v+'-0.2.2.jar'),'w',zipfile.ZIP_DEFLATED) as z:
+ sp.run(['javac','--release','8','-proc:none','-cp',os.pathsep.join(map(str,jars)),'-d',classes,out/'Balanced.java',out/'Legacy.java','common/DurabilityTax.java'],check=True)
+ with zipfile.ZipFile(out/('BalancedKeepInventory-Forge-'+v+'-0.2.3.jar'),'w',zipfile.ZIP_DEFLATED) as z:
   for f in classes.rglob('*'):
    if f.is_file():z.write(f,f.relative_to(classes))
  print('Compiled',v)

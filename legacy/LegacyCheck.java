@@ -3,8 +3,22 @@ import java.util.Arrays;
 /** Run with -ea in a scratch directory against any Java 8 edition. */
 public final class LegacyCheck {
     public static void main(String[] args) {
+        assert DurabilityTax.damage(250,0,2,2)==5;
+        assert DurabilityTax.damage(250,249,100,2)==249;
+        assert DurabilityTax.damage(250,10,100,2)==248;
+        assert DurabilityTax.damage(250,10,100,0)==250;
+        assert DurabilityTax.damage(5,0,5,10)==0;
+        assert DurabilityTax.damage(Integer.MAX_VALUE,1,100,2)==Integer.MAX_VALUE-2;
+        java.util.Random taxRng=new java.util.Random(38);
+        for(int n=0;n<=41;n++) for(int pct=0;pct<=100;pct++) {
+            long eligible=((1L<<n)-1)<<(41-n);
+            long selected=DurabilityTax.select(eligible,pct,taxRng);
+            assert (selected & ~eligible)==0;
+            int count=Long.bitCount(selected);
+            assert count==n*pct/100 || count==(n*pct+99)/100;
+        }
         Legacy r=Legacy.INSTANCE;
-        assert r.enabled;
+        assert r.enabled && r.wearFloor==2 && r.wearCoverage==100 && r.wear==0;
         assert r.decision("minecraft:iron_pickaxe",true,true,false,2)==1;
         assert r.decision("minecraft:dirt",false,false,false,2)==0;
         assert r.decision("example:backpack",false,false,false,1)==0;

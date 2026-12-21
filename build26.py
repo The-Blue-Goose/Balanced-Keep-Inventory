@@ -18,7 +18,7 @@ def build(v):
  classes=target/'classes'
  shutil.rmtree(target,ignore_errors=True)
  classes.mkdir(parents=True)
- jar=target/('BalancedKeepInventory-Fabric-'+v+'-0.2.2.jar')
+ jar=target/('BalancedKeepInventory-Fabric-'+v+'-0.2.3.jar')
  meta=json.load(open(download('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json',cache/'metamc')))
  data=json.load(open(download(next(x['url'] for x in meta['versions'] if x['id']==v),cache/(v+'.json'))))
  cp=[download(data['downloads']['client']['url'],cache/(v+'.jar'))]
@@ -42,6 +42,7 @@ def build(v):
             || (!isArmor && stack.isDamageableItem()) || matches(tools,stack);
 ''' + s[s.index('        return Policy.keep'):]
   s=s.replace('CompoundTag tag, CallbackInfo ci) {\n        if','net.minecraft.world.level.storage.ValueOutput tag, CallbackInfo ci) {\n        if').replace('CompoundTag tag,','net.minecraft.world.level.storage.ValueInput tag,').replace('tag.getLong("BalancedSlots")','tag.getLongOr("BalancedSlots",0L)').replace('tag.getInt("BalancedXP")','tag.getIntOr("BalancedXP",0)').replace('tag.getInt("BalancedWear")','tag.getIntOr("BalancedWear",0)')
+  s=s.replace('tag.getLong("BalancedTaxSlots")','tag.getLongOr("BalancedTaxSlots",0L)').replace('tag.getInt("BalancedFloor")','tag.getIntOr("BalancedFloor",0)')
   s=s.replace('s.hasPermission(2)','s.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)')
   s=s.replace('GuiGraphics','GuiGraphicsExtractor').replace('void render(','void extractRenderState(').replace('super.render(g,mx,my,delta)','super.extractRenderState(g)').replace('g.drawString(','g.text(').replace('g.drawCenteredString(','g.centeredText(').replace('renderBackground(','extractBackground(')
   s=re.sub(r'GuiGraphicsExtractor g,int mx,int my,float delta','GuiGraphicsExtractor g',s)
@@ -54,6 +55,7 @@ def build(v):
   if not latest:
    s=s.replace('extractRenderState(GuiGraphicsExtractor g)','extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta)').replace('super.extractRenderState(g)','super.extractRenderState(g,mx,my,delta)')
   if latest:
+   s=s.replace('control.visible=visible(draft,key,server==null)', 'control.setVisible(visible(draft,key,server==null))')
    s=s.replace('row.visible=offset+i<results.size();','row.setVisible(offset+i<results.size());').replace('if(row.visible)','if(row.isVisible())')
 
    s=s.replace('GuiGraphicsExtractor g,int x,int y,float delta','GuiGraphicsExtractor g')

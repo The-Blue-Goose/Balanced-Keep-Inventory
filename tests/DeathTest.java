@@ -157,4 +157,47 @@ class DeathTest {
         assertTrue(fresh.getInventory().getItem(2).isEmpty());
         assertTrue(fresh.getInventory().getItem(3).is(Items.IRON_PICKAXE));
     }
+
+    @Test void whitelistAndTax(@TempDir Path dir) throws Exception {
+        MinecraftServer server=mock(MinecraftServer.class);
+        when(server.getWorldPath(any())).thenReturn(dir);
+        ServerLevel level=mock(ServerLevel.class);
+        when(level.getGameRules()).thenReturn(new GameRules());
+        for (int scenario=0;scenario<3;scenario++) {
+            ServerPlayer old=mock(ServerPlayer.class), fresh=mock(ServerPlayer.class);
+            for (var p:List.of(old,fresh)) {
+                when(p.getServer()).thenReturn(server);
+                when(p.level()).thenReturn(level);
+                when(p.getInventory()).thenReturn(new Inventory(p));
+            }
+            Files.writeString(dir.resolve("balancedkeep.properties"),
+                "alwaysKeep=minecraft:apple\nitemWhitelist=minecraft:dirt,minecraft:stone\nalwaysDrop=minecraft:stone\n"+
+                "wearPercent=100\nwearCoveragePercent="+(scenario==0?50:100)+"\nprotectFromBreaking="+(scenario!=2)+"\n");
+            Rules.reload(server);
+            var inv=old.getInventory();
+            for(int i=0;i<4;i++) inv.setItem(i,new ItemStack(Items.IRON_PICKAXE));
+            if(scenario>0) inv.getItem(0).setDamageValue(249);
+            inv.setItem(4,new ItemStack(Items.APPLE));
+            inv.setItem(5,new ItemStack(Items.DIRT));
+            inv.setItem(6,new ItemStack(Items.STONE));
+            invoke(old,"begin",null,null);
+            assertFalse(inv.getItem(6).isEmpty());
+            inv.clearContent();
+            invoke(old,"finish",null,null);
+            invoke(fresh,"restore",old,false,null);
+            var result=fresh.getInventory();
+            assertTrue(result.getItem(4).is(Items.APPLE));
+            assertTrue(result.getItem(5).is(Items.DIRT));
+            int taxed=0;
+            for(int i=0;i<4;i++) {
+                ItemStack s=result.getItem(i);
+                if(scenario==2) { assertTrue(s.isEmpty()); continue; }
+                assertFalse(s.isEmpty());
+                if(scenario==1 && i==0) assertEquals(249,s.getDamageValue());
+                else if(s.getDamageValue()==248) taxed++;
+                else assertEquals(0,s.getDamageValue());
+            }
+            assertEquals(scenario==0?2:scenario==1?3:0,taxed);
+        }
+    }
 }

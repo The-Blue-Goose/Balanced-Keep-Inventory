@@ -18,7 +18,8 @@ public class Admin {
             case "mode" -> Arrays.stream(Policy.Mode.values()).map(Enum::name).toList();
             case "experience" -> Arrays.stream(Policy.XP.values()).map(Enum::name).toList();
             case "backpackRule" -> List.of("NONE","KEEP","DROP");
-            case "percent","extraKeepPercent","wearPercent" -> List.of("0","10","25","50","75","100");
+            case "minimumDurability" -> List.of("1","2","5","10","25","50");
+            case "percent","extraKeepPercent","wearPercent","wearCoveragePercent" -> List.of("0","10","25","50","75","100");
             default -> List.of("true","false");
         };
     }
@@ -62,7 +63,7 @@ public class Admin {
         }
         var set = literal("set");
         for (String key : Rules.defaults().stringPropertyNames()) {
-            boolean list = key.endsWith("Items") || key.startsWith("always");
+            boolean list = key.endsWith("Items") || key.startsWith("always") || key.equals("itemWhitelist");
             set.then(literal(key).then(argument("value",StringArgumentType.greedyString())
                 .suggests((c,b)->list ? SharedSuggestionProvider.suggestResource(Registry.ITEM.keySet(),b)
                                       : SharedSuggestionProvider.suggest(options(key),b))
@@ -82,6 +83,11 @@ public class Admin {
                 if (Set.of("keep","drop","reset").contains(op)) {
                     if (Registry.ITEM.keySet().stream().noneMatch(k->k.toString().equals(value)))
                         throw new IllegalArgumentException("Unknown item "+value);
+                    if (op.equals("reset") && r.whitelist.contains(value)) {
+                        Set<String> ids = new TreeSet<>(r.whitelist);
+                        ids.remove(value);
+                        next.setProperty("itemWhitelist",String.join(",",ids));
+                    }
                     for (String key : List.of("alwaysKeep","alwaysDrop")) {
                         Set<String> ids = new TreeSet<>(key.equals("alwaysKeep") ? r.keep : r.drop);
                         ids.remove(value);

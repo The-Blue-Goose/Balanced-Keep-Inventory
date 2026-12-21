@@ -12,11 +12,11 @@ public final class Editor extends Panel {
     private record Row(String key,String name,String help,String... options) {}
     private static Row flag(String k,String n,String help) { return new Row(k,n,help,"true","false"); }
     private static final String IDS = "Comma-separated item IDs, namespace:* or #tags. Use Pick to browse items.";
-    private static final String[] TABS = {"Death","Slots","Gear","Items"};
+    private static final String[] TABS = {"Death","Slots","Gear","Items","Tax"};
     private static final Row[][] PAGES = {
         {
             flag("enabled","Enabled","Leave the vanilla keepInventory gamerule off for these rules to apply."),
-            new Row("mode","Keep items","Specific uses Always keep on the Items page. Durability protects damageable gear.",
+            new Row("mode","Keep items","Specific uses both keep lists under Items. Durability protects damageable gear.",
                 "ALL","DURABILITY","TOOLS_ARMOR","TOOLS","ARMOR","SPECIFIC","NONE"),
             new Row("extraKeepPercent","Keep other items %","Share of remaining inventory items. For example, 50 keeps 32 out of 64 blocks."),
             new Row("experience","Experience","Partial keeps seven points per level, capped at 100. None leaves normal XP drops.",
@@ -30,18 +30,54 @@ public final class Editor extends Panel {
             flag("keepOffhand","Offhand","Always protect the item in your offhand."),
             flag("keepWornArmor","Worn armor","Protect the four equipped armor slots.")
         },{
-            new Row("wearPercent","Durability cost %","Percent of maximum durability lost on kept gear. Leaves at least one use."),
             flag("respectVanishing","Respect Vanishing","Leave cursed items to normal death handling."),
             flag("vanillaPvp","Normal PvP deaths","Bypass this policy when another player deals the killing blow."),
             new Row("toolItems","Extra tools",IDS),
             new Row("armorItems","Extra armor",IDS)
         },{
             new Row("alwaysKeep","Always keep",IDS),
+            new Row("itemWhitelist","Item whitelist","Keep extra items alongside the preset. "+IDS),
             new Row("alwaysDrop","Always drop","Overrides other protections. "+IDS),
             new Row("backpackItems","Extra backpacks","Adds to automatic backpack and rucksack name detection. "+IDS),
             flag("commandsEnabled","Config commands","Global. Restart the server or reopen your world to apply.")
+        },{
+            new Row("wearPercent","Durability tax %","Percent of maximum durability charged on respawn. Zero disables the tax."),
+            new Row("wearCoveragePercent","Items taxed %","Random share of retained damageable items to tax. 50 selects half."),
+            flag("protectFromBreaking","Protect from breaking","Off allows the tax to destroy gear. On respects the remaining uses below."),
+            new Row("minimumDurability","Minimum durability","Minimum remaining uses, at least 1. Gear below this limit stays unchanged.")
         }
     };
+    private final Map<String,AbstractWidget> taxControls = new HashMap<>();
+    private static boolean positive(String value) {
+        try { return Integer.parseInt(value.trim()) > 0; }
+        catch (NumberFormatException e) { return false; }
+    }
+    static boolean visible(Properties p,String key,boolean global) {
+        if (key.equals("commandsEnabled")) return global;
+        if (key.equals("enabled")) return true;
+        if (!Boolean.parseBoolean(p.getProperty("enabled").trim())) return false;
+        String mode=p.getProperty("mode").trim().toUpperCase(Locale.ROOT);
+        return switch (key) {
+            case "percent" -> p.getProperty("experience").trim().equalsIgnoreCase("CUSTOM");
+            case "backpackItems" -> !p.getProperty("backpackRule").trim().equalsIgnoreCase("NONE");
+            case "toolItems" -> mode.equals("TOOLS") || mode.equals("TOOLS_ARMOR");
+            case "armorItems" -> mode.equals("ARMOR") || mode.equals("TOOLS_ARMOR");
+            case "extraKeepPercent","keepAccessories","keepHotbar","keepOffhand","keepWornArmor",
+                 "alwaysKeep","itemWhitelist" -> !mode.equals("ALL");
+            case "wearCoveragePercent" -> positive(p.getProperty("wearPercent"));
+            case "protectFromBreaking","minimumDurability" -> positive(p.getProperty("wearPercent"))
+                && positive(p.getProperty("wearCoveragePercent"))
+                && (!key.equals("minimumDurability") || Boolean.parseBoolean(p.getProperty("protectFromBreaking").trim()));
+            default -> true;
+        };
+    }
+    private boolean shown(Row row) { return visible(draft,row.key,server==null); }
+
+    // Tax controls form a suffix. Toggle them in place so typing never loses focus.
+    private void updateTax() {
+        taxControls.forEach((key,control)->control.visible=visible(draft,key,server==null));
+    }
+
     private final Screen parent;
     private int page;
     private MinecraftServer server;
@@ -65,6 +101,7 @@ public final class Editor extends Panel {
         };
     }
     @Override protected void init() {
+        taxControls.clear();
         clearWidgets();
         setFocused(null);
         int x = width/2;
@@ -80,13 +117,14 @@ public final class Editor extends Panel {
         button(x-146,top+198,92,"Cancel",b->onClose());
         if (draft == null) return;
         for (int t=0;t<TABS.length;t++) {
+            if (Arrays.stream(PAGES[t]).noneMatch(this::shown)) continue;
             int index=t;
-            button(x-146+74*t,top+31,70,TABS[t],b->{page=index;init();}).active=t!=page;
+            button(x-146+59*t,top+31,56,TABS[t],b->{page=index;init();}).active=t!=page;
         }
         int y=top+58;
         for (Row row : PAGES[page]) {
             String key=row.key;
-            if (server!=null && key.equals("commandsEnabled")) continue;
+            if (page!=4 && !shown(row)) continue;
             String value=draft.getProperty(key).trim();
             AbstractWidget widget;
             if (row.options.length>0) {
@@ -96,10 +134,14 @@ public final class Editor extends Panel {
                     while (i<row.options.length && !row.options[i].equalsIgnoreCase(old)) i++;
                     String next=row.options[i==row.options.length?0:(i+1)%row.options.length];
                     draft.setProperty(key,next);
-                    b.setMessage(Component.literal(label(next)));
+                    if (page==4) {
+                        b.setMessage(Component.literal(label(next)));
+                        updateTax();
+                    } else init();
                 });
             } else {
-                boolean number=key.endsWith("Percent") || key.equals("percent");
+                boolean minimum=key.equals("minimumDurability");
+                boolean number=minimum || key.endsWith("Percent") || key.equals("percent");
                 EditBox field=new EditBox(font,x+3,y+1,number?141:96,18,Component.literal(row.name));
                 if (!number) button(x+103,y,42,"Pick",b->minecraft.setScreen(
                     new Picker(this,row.name,field.getValue(),text->{
@@ -107,15 +149,20 @@ public final class Editor extends Panel {
                         field.setValue(text);
                         draft.setProperty(key,text);
                     })));
-                field.setMaxLength(Math.max(value.length(),number?3:65535));
+                field.setMaxLength(Math.max(value.length(),minimum?10:number?3:65535));
                 field.setValue(value);
-                if (number) field.setFilter(s->s.matches("[0-9]{0,3}"));
-                field.setResponder(s->draft.setProperty(key,s));
+                if (number) field.setFilter(s->s.matches("[0-9]*"));
+                field.setResponder(s->{
+                    draft.setProperty(key,s);
+                    if (page==4) updateTax();
+                });
                 widget=addRenderableWidget(field);
             }
+            if (page==4) taxControls.put(key,widget);
 
             y+=24;
         }
+        updateTax();
         button(x-48,top+198,96,"Reset page",b->{
             Properties defaults=Rules.defaults();
             for (Row r:PAGES[page]) {
@@ -131,6 +178,17 @@ public final class Editor extends Panel {
         try {
             if (!Rules.read(file).equals(original)) { error="File changed. Reopen to refresh."; return; }
             if (minecraft.getSingleplayerServer()!=server) { error="World changed. Reopen settings."; return; }
+            // An unfinished number must not trap the player behind a hidden field.
+            for (Row[] rows:PAGES) for (Row row:rows) {
+                if (shown(row) || !draft.containsKey(row.key)) continue;
+                boolean minimum=row.key.equals("minimumDurability");
+                if (!minimum && !row.key.endsWith("Percent") && !row.key.equals("percent")) continue;
+                try {
+                    int n=Integer.parseInt(draft.getProperty(row.key).trim());
+                    if (minimum ? n>=1 : n>=0 && n<=100) continue;
+                } catch (NumberFormatException ignored) {}
+                draft.setProperty(row.key,original.getProperty(row.key));
+            }
             Rules.save(file,draft);
             if (server!=null) server.execute(()->{
                 try { Rules.reload(server); }
@@ -138,7 +196,7 @@ public final class Editor extends Panel {
             });
             onClose();
         } catch (IllegalArgumentException e) {
-            error="Check "+e.getMessage()+" (percentages 0–100)";
+            error="Check numbers. Percentages 0–100, minimum 1 or more.";
         } catch (Exception e) { error="Unable to save. Check file permissions."; }
     }
     @Override public void onClose() { minecraft.setScreen(parent); }
@@ -151,7 +209,7 @@ public final class Editor extends Panel {
         drawCenteredString(g,font,scope,x,top+17,0x84ddc3);
         if (draft!=null) {
             int y=top+64;
-            for (Row row : PAGES[page]) { if(server!=null && row.key.equals("commandsEnabled")) continue; drawString(g,font,row.name,x-143,y,0xeeeeee); y+=24; }
+            for (Row row : PAGES[page]) { if(!shown(row)) continue; drawString(g,font,row.name,x-143,y,0xeeeeee); y+=24; }
         }
         String hint=error.isEmpty()?"Hover for details  •  Percentages range from 0 to 100":error;
         drawCenteredString(g,font,font.plainSubstrByWidth(hint,298),x,top+183,error.isEmpty()?0xbac5d2:0xff8989);

@@ -1,5 +1,18 @@
 # Release notes
 
+## [0.2.3 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.3)
+
+**Add items to a preset and choose how much gear pays a durability tax.**
+
+- Use **Items → Item whitelist → Pick** to protect more items while preserving the preset's `alwaysKeep` list. Exclusions still take priority.
+- Set the tax on the new **Tax** tab. The default is 0%. The Create preset charges 2% of maximum durability. Set **Items taxed %** to 50 to select half the retained damageable gear in standard inventory slots.
+- **Protect from breaking** defaults to on and leaves two uses. Gear below the limit stays unchanged. Turning protection off allows breakage.
+- The editor hides dependent settings when they have no effect. Legacy builds support the new keys in the properties file.
+
+Existing `wearPercent` values carry over. Use `minimumDurability=1` to keep the previous one-use limit. Install only the JAR for your loader and game version. Back up your world before testing the beta.
+
+[Download table](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#downloads) · [Tax settings](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#durability-tax) · [Example configuration](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#list-syntax)
+
 ## [0.2.2 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.2)
 
 **Modpacks can now turn off all configuration commands.** Set `commandsEnabled=false` in `config/balancedkeep.properties` or use **Items → Config commands** in the title-screen editor. Reopen the world or restart the server. Death settings remain available through the menu and files.

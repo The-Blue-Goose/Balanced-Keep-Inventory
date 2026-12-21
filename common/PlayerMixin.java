@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value=ServerPlayer.class, priority=1500)
 public abstract class PlayerMixin {
     @Unique private ItemStack[] balanced$held, balanced$remainders;
-    @Unique private long balanced$mask;
+    @Unique private long balanced$mask, balanced$taxSlots;
+    @Unique private int balanced$floor;
     @Unique private int balanced$points, balanced$wear;
     @Unique private int balanced$level, balanced$total;
     @Unique private float balanced$progress;
@@ -41,6 +42,8 @@ public abstract class PlayerMixin {
         if (shares != null) Policy.allocate(shares,rules.extra,java.util.concurrent.ThreadLocalRandom.current());
         balanced$held = new ItemStack[size];
         balanced$wear = rules.wear;
+        balanced$floor = rules.wearFloor;
+        long eligible = 0;
         for (int i=0; i<size; i++) {
             ItemStack stack = inv.getItem(i);
             int count = (protectedSlots & (1L << i)) != 0 ? stack.getCount() : shares == null ? 0 : shares[i];
@@ -52,7 +55,9 @@ public abstract class PlayerMixin {
                 balanced$held[i] = stack.split(count);
             }
             balanced$mask |= 1L << i;
+            if (rules.wear > 0 && balanced$held[i].isDamageableItem()) eligible |= 1L << i;
         }
+        balanced$taxSlots = DurabilityTax.select(eligible,rules.wearCoverage,java.util.concurrent.ThreadLocalRandom.current());
         balanced$level = p.experienceLevel;
         balanced$total = p.totalExperience;
         balanced$progress = p.experienceProgress;
@@ -96,6 +101,9 @@ public abstract class PlayerMixin {
             tag.putLong("BalancedSlots", balanced$mask);
             tag.putInt("BalancedXP", balanced$points);
             tag.putInt("BalancedWear", balanced$wear);
+            // The sign bit distinguishes a deliberate empty selection from a pre-0.2.3 save.
+            tag.putLong("BalancedTaxSlots", balanced$taxSlots | Long.MIN_VALUE);
+            tag.putInt("BalancedFloor", balanced$floor);
         }
     }
 
@@ -104,6 +112,9 @@ public abstract class PlayerMixin {
         balanced$mask = tag.getLong("BalancedSlots");
         balanced$points = tag.getInt("BalancedXP");
         balanced$wear = tag.getInt("BalancedWear");
+        long saved = tag.getLong("BalancedTaxSlots");
+        balanced$taxSlots = saved == 0 ? balanced$mask : saved & Long.MAX_VALUE;
+        balanced$floor = saved == 0 ? 1 : tag.getInt("BalancedFloor");
     }
 
     @Inject(method="restoreFrom", at=@At("TAIL"))
@@ -116,9 +127,11 @@ public abstract class PlayerMixin {
             if ((data.balanced$mask & (1L<<i)) == 0) continue;
             ItemStack s = old.getInventory().removeItemNoUpdate(i);
             if (s.isEmpty()) continue;
-            if (data.balanced$wear > 0 && s.isDamageableItem()) {
-                int loss = (int)Math.ceil(s.getMaxDamage() * (data.balanced$wear / 100d));
-                s.setDamageValue((int)Math.min(s.getMaxDamage()-1L,(long)s.getDamageValue()+loss));
+            if ((data.balanced$taxSlots & (1L<<i)) != 0 && s.isDamageableItem()) {
+                int max = s.getMaxDamage();
+                int damage = DurabilityTax.damage(max,s.getDamageValue(),data.balanced$wear,data.balanced$floor);
+                if (data.balanced$floor == 0 && max > 0 && damage >= max) continue;
+                if (damage != s.getDamageValue()) s.setDamageValue(damage);
             }
             if (inv.getItem(i).isEmpty()) inv.setItem(i,s);
             else if (inv.getItem(i) != s && !inv.add(s)) p.drop(s,false);

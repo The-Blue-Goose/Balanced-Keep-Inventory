@@ -9,9 +9,9 @@ public final class Legacy {
     public static final Legacy INSTANCE = new Legacy();
     public boolean enabled;
     public String mode,xp,pack;
-    public int percent,extra,wear;
+    public int percent,extra,wear,wearCoverage,wearFloor;
     public boolean pvp,vanishing,hotbar,worn,hand;
-    private Set<String> keep,drop,tools,armor,packs;
+    private Set<String> keep,whitelist,drop,tools,armor,packs;
     private Legacy() {
         try {
             Path path=Paths.get("config","balancedkeep.properties");
@@ -27,8 +27,13 @@ public final class Legacy {
             xp=option("experience","PARTIAL FULL NONE CUSTOM");
             pack=option("backpackRule","KEEP DROP NONE");
             percent=num("percent"); extra=num("extraKeepPercent"); wear=num("wearPercent");
+            wearCoverage = num("wearCoveragePercent");
+            int floor = Integer.parseInt(config.getProperty("minimumDurability").trim());
+            if (floor < 1) throw new IllegalArgumentException("minimumDurability");
+            wearFloor = flag("protectFromBreaking") ? floor : 0;
             pvp=flag("vanillaPvp");vanishing=flag("respectVanishing");hotbar=flag("keepHotbar");
             hand=flag("keepOffhand");worn=flag("keepWornArmor");
+            whitelist=list("itemWhitelist");
             keep=list("alwaysKeep");drop=list("alwaysDrop");tools=list("toolItems");
             armor=list("armorItems");packs=list("backpackItems");
             enabled=flag("enabled");
@@ -62,7 +67,7 @@ public final class Legacy {
             || name.equals("backpack_medium") || name.equals("backpack_large") || name.equals("rucksack")
             || matches(packs,id);
         if(matches(drop,id) || backpack && pack.equals("DROP")) return -1;
-        if(matches(keep,id) || backpack && pack.equals("KEEP") || slot>=0 && slot<9 && hotbar ||
+        if(matches(keep,id) || matches(whitelist,id) || backpack && pack.equals("KEEP") || slot>=0 && slot<9 && hotbar ||
             slot==40 && hand || slot>=36 && slot<40 && worn) return 1;
         boolean isArmor=equipped || matches(armor,id);
         boolean isTool=tool || matches(tools,id);

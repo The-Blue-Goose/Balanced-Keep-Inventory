@@ -3,6 +3,7 @@ import shutil,json
 root=P('fabric15/src/main')
 out=root/'java'
 shutil.copy('legacy/Legacy.java',out)
+shutil.copy('common/DurabilityTax.java',out)
 shutil.copy('legacy/defaults.properties',root/'resources/balancedkeep-defaults.properties'.strip())
 s=P('common/PlayerMixin.java').read_text()
 s=s.replace('Rules rules = Rules.forPlayer(p);','Legacy rules = Legacy.INSTANCE;').replace('if (rules == null) return;', '''if (!rules.enabled || p.isSpectator() || p.level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY)) return;
