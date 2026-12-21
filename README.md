@@ -18,7 +18,8 @@ Choose **one JAR** for the exact Minecraft version and loader. The loader column
 | Modpack | 1.19.2 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.19.2-0.2.3.jar) | [43.4.0](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Forge-1.19.2-0.2.3.jar) | — | 17 |
 | Modpack | 1.20.1 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.20.1-0.2.3.jar) | [47.4.5](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Forge-1.20.1-0.2.3.jar) | [47.1.106](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-NeoForge-1.20.1-0.2.3.jar) | 17 |
 | Modpack | 1.21.1 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Fabric-1.21.1-0.2.3.jar) | [52.1.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-Forge-1.21.1-0.2.3.jar) | [21.1.211](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.3/BalancedKeepInventory-NeoForge-1.21.1-0.2.3.jar) | 21 |
-| Current | 1.21.2 – 26.4.1 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.3) | — | — | 21 (1.21.x) / 25 (26.x) |
+| Current | 1.21.2 – 1.21.11 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.3) | — | — | 21 |
+| Current | 26.1 – 26.4.1 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.3) | — | — | 25 |
 
 <details>
 <summary>Download a Current Fabric build by Minecraft version</summary>
