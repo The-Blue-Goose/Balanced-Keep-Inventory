@@ -1,0 +1,34 @@
+plugins { id 'fabric-loom' version '1.10.5' }
+dependencies {
+ minecraft 'com.mojang:minecraft:1.19.2'
+ mappings loom.officialMojangMappings()
+ modImplementation 'net.fabricmc:fabric-loader:0.16.14'
+}
+version='0.2.0'
+group='dev.balanced'
+base.archivesName='balancedkeep-fabric19-1.19.2'
+java.toolchain.languageVersion=JavaLanguageVersion.of(17)
+sourceSets.main.java.srcDirs += ['../shared19','../mc19']
+repositories { mavenCentral() }
+dependencies {
+    testImplementation 'net.fabricmc:fabric-loader-junit:0.16.14'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testImplementation 'org.mockito:mockito-core:5.15.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+test {
+    useJUnitPlatform()
+    workingDir = file("build/test-home")
+    doFirst { workingDir.mkdirs() }
+}
+
+repositories { maven { url='https://maven.terraformersmc.com/releases/' } }
+dependencies { modCompileOnly('com.terraformersmc:modmenu:4.2.0-beta.2') { transitive=false } }
+
+// 1.19.2 exposes the level as a field. Reuse the later tests with that one API change.
+def adaptTests = tasks.register('adaptTests', Sync) {
+    from '../tests'
+    into layout.buildDirectory.dir('generated/test19')
+    filter { line -> line.replace('when(p.level()).thenReturn(level);','p.level = level;') }
+}
+sourceSets.test.java.srcDir adaptTests

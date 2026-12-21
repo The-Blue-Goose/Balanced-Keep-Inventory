@@ -1,0 +1,17 @@
+.gradle/
+build/
+out/
+run/
+logs/
+__pycache__/
+*.class
+*.log
+*.iml
+.idea/
+.vscode/
+.DS_Store
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+!forge21/gradle/wrapper/gradle-wrapper.jar
+.env
+.env.*

@@ -1,0 +1,262 @@
+# Balanced Keep Inventory
+
+**Keep your tools. Recover your cargo.** Balanced Keep Inventory lets Minecraft Java players decide what comes back after death. It's designed for long building projects, automation packs and servers where a death should interrupt the project without wiping out hours of progress.
+
+With the defaults, a player who dies at level 30 keeps their damageable pickaxe and armor, gets 100 XP points back and leaves their building materials for recovery. Set `extraKeepPercent=50` and a stack of 64 blocks splits evenly between the player and the death location.
+
+[Download v0.2.0 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.0) · [Configuration](#configuration-reference) · [Compatibility](#mod-compatibility) · [Testing](#what-was-tested) · [Report an issue](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/issues/new)
+
+## Downloads
+
+Choose **one JAR** for the exact Minecraft version and loader. Each version number in the loader columns links to its download and shows the loader build used for that target. A dash means no build is offered. The all-builds ZIP is for pack developers. Extract only the JAR you need.
+
+| Track | Minecraft | Fabric | Forge | NeoForge | Java |
+| --- | --- | --- | --- | --- | --- |
+| Legacy | 1.7.10 | — | [10.13.4.1614](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.0/BalancedKeepInventory-Forge-1.7.10-0.2.0.jar) | — | 8 |
+| Legacy | 1.12.2 | — | [14.23.5.2860](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.0/BalancedKeepInventory-Forge-1.12.2-0.2.0.jar) | — | 8 |
+| Legacy | 1.15.2 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.0/BalancedKeepInventory-Fabric-1.15.2-0.2.0.jar) | [31.2.57](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.0/BalancedKeepInventory-Forge-1.15.2-0.2.0.jar) | — | 8 |
+| Modpack | 1.19.2 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.0/BalancedKeepInventory-Fabric-1.19.2-0.2.0.jar) | [43.4.0](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.0/BalancedKeepInventory-Forge-1.19.2-0.2.0.jar) | — | 17 |
+| Modpack | 1.20.1 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.0/BalancedKeepInventory-Fabric-1.20.1-0.2.0.jar) | [47.4.5](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.0/BalancedKeepInventory-Forge-1.20.1-0.2.0.jar) | [47.1.106](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.0/BalancedKeepInventory-NeoForge-1.20.1-0.2.0.jar) | 17 |
+| Modpack | 1.21.1 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.0/BalancedKeepInventory-Fabric-1.21.1-0.2.0.jar) | [52.1.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.0/BalancedKeepInventory-Forge-1.21.1-0.2.0.jar) | [21.1.211](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.0/BalancedKeepInventory-NeoForge-1.21.1-0.2.0.jar) | 21 |
+| Current | 26.1.2 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.0/BalancedKeepInventory-Fabric-26.1.2-0.2.0.jar) | — | — | 25 |
+| Current | 26.4.1 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.0/BalancedKeepInventory-Fabric-26.4.1-0.2.0.jar) | — | — | 25 |
+
+- **Legacy** covers established Java 8 packs. Maintenance focuses on critical fixes. Forge is the priority, with a Fabric edition for 1.15.2.
+- **Modpack** covers 1.19.2, 1.20.1 and 1.21.1. Fabric and Forge are included throughout. NeoForge starts at 1.20.1. Feature updates and compatibility fixes belong here first.
+- **Current** follows newer Fabric releases. The two 26.x builds are version-specific. Use the exact version listed.
+
+All builds are native. No Sinytra Connector, loader translation or separate configuration library is required. This is a beta. Back up an existing world and check the [test coverage](#what-was-tested) before deploying to a shared server.
+
+## Installation
+
+1. Install the matching Minecraft loader. Close the game and stop your server.
+2. Put one downloaded JAR in the instance's `mods` folder. For multiplayer, install the matching build on the server and clients. Remove older copies and any competing death-retention mod, including Keep Some Modded Inventory.
+3. Start the game or server. The default policy is already enabled. **Leave vanilla Keep Inventory off** so the mod can filter items. If the vanilla rule is on, vanilla keeps the inventory and XP and bypasses the mod's penalties.
+4. Check the settings in a test world. Use `/bki` on modern editions to see the current policy. If commands are unavailable, use the configuration file.
+
+| Minecraft | Command to enable filtering by turning the vanilla override off |
+| --- | --- |
+| 1.7.10 through 1.21.1 builds | `/gamerule keepInventory false` |
+| 26.x builds | `/gamerule minecraft:keep_inventory false` |
+
+The mod has its own `enabled` switch. Turning it off leaves the vanilla rule and other mods in control. It never rewrites the vanilla gamerule.
+
+## Configuration and presets
+
+| Starting point | What happens on death |
+| --- | --- |
+| [Balanced defaults](presets/default.properties) | Keep damageable gear and supported equipped accessories. Recover ordinary cargo. Get the normal recoverable share of XP back automatically. |
+| [Create](presets/create.properties) | Also protect the wrench, goggles, schematic and quill, and schematic. Retained damageable gear loses 2% of maximum durability. Create is optional. |
+| [Full retention](presets/full.properties) | Keep all ordinary items and all XP, with Vanishing protection enabled and no wear penalty. Useful for a pack that wants full retention by default. |
+| [Legacy defaults](legacy/defaults.properties) | Java 8 configuration with standard inventory slots, XP, backpack rules and explicit item lists. |
+
+Download the raw preset, rename it to `balancedkeep.properties` and put it in the appropriate location. The first three presets target modern editions.
+
+### Which file should I edit?
+
+| Goal | File | When it takes effect |
+| --- | --- | --- |
+| Ship modern pack defaults | `config/balancedkeep.properties` | Copied once when a world first loads with this mod, including existing saves without a world file |
+| Change a modern single-player save | `saves/<world>/balancedkeep.properties` | Save from the in-world editor, run `/bki reload` or restart the world |
+| Change a modern server | `<level-name>/balancedkeep.properties` on the server | Run `/bki reload` or restart |
+| Change a Java 8 edition | `config/balancedkeep.properties` | Restart the game or server. One file covers every world in that instance |
+
+Changing the template does not overwrite a world's existing settings. On multiplayer, the server decides what happens on death. A client's local defaults cannot override the server.
+
+### In-game editor
+
+Available from 1.19.2 onward. On Fabric, install a compatible [Mod Menu](https://modrinth.com/mod/modmenu) and its dependencies, select **Balanced Keep Inventory** and open its settings. On Forge and NeoForge, select **Mods → Balanced Keep Inventory → Config**. Configured is optional. The editor is built into the mod.
+
+Opening the editor from the title screen changes defaults for future worlds. In an integrated single-player world it edits that save. When connected to a remote server it edits local defaults only. The text above the tabs shows the scope.
+
+| Tab | Controls |
+| --- | --- |
+| **Death** | Enable the policy, choose the item mode, keep a percentage of remaining items, and select XP behavior |
+| **Slots** | Configure backpacks, equipped accessories, hotbar, worn armor and offhand |
+| **Gear** | Set wear, Vanishing and PvP behavior. Classify extra items as tools or armor |
+| **Items** | Choose items that always stay, always drop, or count as backpacks |
+
+Use **Pick** to search loaded registry IDs by item or mod, toggle entries, select **Apply**, then **Save**. Enter tags and namespace wildcards directly in a list field. **Reset page** changes only the current tab's draft. **Cancel** discards unsaved changes. If another administrator changed the file, reopen the editor before saving. The 1.19.2 edition omits hover help.
+
+## How retention works
+
+1. Vanilla Keep Inventory, a disabled policy, or an applicable PvP bypass takes precedence.
+2. Items in `alwaysDrop` and respected Vanishing items receive no protection. Backpack **DROP** also wins over ordinary protections, even with 100% extra retention.
+3. Backpack **KEEP**, `alwaysKeep`, protected slots and the selected mode protect matching stacks.
+4. Apply `extraKeepPercent` to the remaining eligible **individual items** in regular player slots. Supported accessory slots use their own rules. The contents of portable containers are never divided.
+5. The normal death pipeline handles what remains. Protected gear returns to its original slot where possible. Apply any configured wear and award retained XP.
+
+A drop exclusion means the mod lets normal death handling take the item. A grave can collect it, Vanishing can destroy it, and a different mod can enforce its own rule.
+
+### How percentages round
+
+Each eligible stack contributes its proportional share. The mod randomizes the order of eligible slots and carries fractional amounts to the next stack. Total retention rounds up or down by less than one item. With 50% retention, 40 individual unstackable items keep 20, a 64-stack keeps 32, and a single eligible item has a 50% chance to stay. Protected gear and forced drops do not count toward that total.
+
+## Configuration reference
+
+Use lowercase `true` or `false` for switches. All percentages accept whole numbers from 0 through 100. Empty lists have no entries. The keys below are case-sensitive.
+
+### Item selection
+
+| Key | Default | Effect |
+| --- | --- | --- |
+| `enabled` | `true` | Enable the mod's death policy |
+| `mode` | `DURABILITY` | Select the base item rule below |
+| `extraKeepPercent` | `0` | Share of otherwise eligible drops to keep after protections |
+| `alwaysKeep` | Empty | Keep these items in every mode unless an exclusion wins. This is the list for SPECIFIC |
+| `alwaysDrop` | Empty | Exclude these items from all mod protections, including the extra percentage |
+| `toolItems` | Empty | Add custom gear to the Tools classification |
+| `armorItems` | Empty | Add custom gear to the Armor classification |
+
+| Mode | What qualifies |
+| --- | --- |
+| `ALL` | Every item except exclusions |
+| `DURABILITY` | Stacks that can take durability damage, including damageable modded items |
+| `TOOLS_ARMOR` | Both tool and armor classifications |
+| `TOOLS` | Standard tools and weapons, plus configured tools |
+| `ARMOR` | Armor and elytra where available, plus configured armor. This includes gear carried in the inventory |
+| `SPECIFIC` | Items selected in `alwaysKeep`. Slot protection and percentage retention still apply |
+| `NONE` | No base protection. Explicit exceptions and slot rules still apply. Useful for a percentage-only pack |
+
+SPECIFIC and NONE give the same result with identical exception lists. For strict allowlisting, use SPECIFIC, set the extra share to 0, turn off slot protections and use NONE for backpacks.
+
+Modern builds through 1.21.1 recognize tiered gear, projectile weapons, tridents, fishing rods, shears, flint and steel, and shields as tools. Armor includes armor items and elytra. The 26.x editions use equipment, tool and weapon components and include damageable non-armor items as tools. Use the extra classification lists for gear with unusual implementations.
+
+### Slots and backpacks
+
+| Key | Default | Effect |
+| --- | --- | --- |
+| `keepAccessories` | `true` | Keep items equipped through supported modern slot APIs. Setting it to false applies the ordinary item rules |
+| `keepHotbar` | `false` | Protect the nine hotbar slots |
+| `keepOffhand` | `false` | Protect the offhand where that slot exists |
+| `keepWornArmor` | `false` | Protect equipped armor slots independently of the item classification |
+| `backpackRule` | `NONE` | NONE treats bags normally. KEEP protects them. DROP excludes them even when equipped through a supported API |
+| `backpackItems` | Four modern tags, empty on legacy | Additional items or tags to recognize as backpacks |
+
+Modern builds recognize item paths named `backpack` or `rucksack`, ending with `_backpack` or `_rucksack`, or ending with `/backpack`. The default list adds `#c:backpacks`, `#forge:backpacks`, `#travelersbackpack:custom_travelers_backpack` and `#usefulbackpacks:backpack`. Replacing the list removes those tag matches. Add the exact registry ID for a missed bag.
+
+A kept backpack normally carries its stored contents home. Choose DROP to discourage using death to transport large amounts of cargo. A mod that stores bags in a separate player database can bypass item-based rules.
+
+### Experience, penalties and PvP
+
+| Key | Default | Effect |
+| --- | --- | --- |
+| `experience` | `PARTIAL` | Choose an XP mode from the table below |
+| `percent` | `50` | Percentage of XP points kept in CUSTOM mode. Independent of item retention |
+| `wearPercent` | `0` | Percentage of maximum durability lost by retained damageable items in standard slots, rounded up. Leaves at least one use |
+| `respectVanishing` | `true` | Let normal death handling process Vanishing items. Set false to allow them to qualify for protection where supported |
+| `vanillaPvp` | `false` | Bypass this policy when the damage source identifies another player as the attacker. Other mods can still handle that death |
+
+| XP mode | Result for a player with 1,395 points at level 30 on modern Minecraft |
+| --- | --- |
+| `FULL` | All 1,395 points return |
+| `PARTIAL` | 100 points return. Retain seven points per level, capped at 100 and at the player's current total |
+| `NONE` | No automatic award. Leave the normal XP drops or grave handling in place |
+| `CUSTOM` | With `percent=50`, 697 points return. Fractions round down |
+
+FULL, PARTIAL and CUSTOM withhold XP from normal drops. Unretained points are lost. NONE is different from CUSTOM at 0%, which withholds the XP and returns nothing. Retention is based on points, so half of your XP typically gives more than half your levels.
+
+### List syntax
+
+Values are comma-separated. Use registry IDs such as `minecraft:compass`, whole namespaces such as `create:*`, or modern item tags such as `#minecraft:pickaxes`. Tags depend on the loaded datapacks. An unknown ID in a file matches nothing. The single-item commands validate against the loaded registry.
+
+```properties
+mode=DURABILITY
+extraKeepPercent=50
+alwaysKeep=create:wrench,create:goggles
+alwaysDrop=minecraft:ender_chest
+backpackRule=DROP
+experience=PARTIAL
+wearPercent=2
+```
+
+This example protects damageable gear and two Create items, charges a little wear, and leaves half the ordinary cargo to recover. It makes death costly without trying to infer a player's intent.
+
+## Commands
+
+Modern editions require operator permission level 2 or equivalent. Use Tab for suggestions. Changes are saved to the active world. The current server's settings take precedence over client settings.
+
+| Command | What it does |
+| --- | --- |
+| `/bki` | Show active settings and warn when vanilla Keep Inventory takes precedence |
+| `/bki reload` | Reread the world file. A failed reload retains the previous working rules |
+| `/bki set mode TOOLS_ARMOR` | Change a setting by key. All keys in the reference are available |
+| `/bki set extraKeepPercent 50` | Keep half the eligible remaining cargo |
+| `/bki set backpackRule DROP` | Exclude recognized backpacks |
+| `/bki keep create:wrench` | Add an explicit keep entry and remove its explicit drop entry |
+| `/bki drop minecraft:compass` | Add an explicit drop entry and remove its explicit keep entry |
+| `/bki reset minecraft:compass` | Remove that ID from both lists. Namespace and tag rules still apply |
+| `/bki set alwaysKeep minecraft:clock,minecraft:compass` | Replace the entire list |
+| `/bki set alwaysDrop -` | Clear a list |
+
+## Legacy differences
+
+The Java 8 editions use one global file and require a restart. They support the seven modes, explicit IDs, namespace wildcards, item percentages, XP choices, backpack exceptions, wear, PvP and standard slot protections. The editor, commands, item tags, per-world copies and dedicated accessory integrations are modern features. No offhand or Vanishing rule can apply before the game introduced it.
+
+The older backpack matcher recognizes `backpack`, names ending in `_backpack`, `rucksack` and common small, medium and large backpack names. Add explicit IDs for other bags. Minecraft 1.7.10 uses its own XP curve.
+
+Legacy Forge observes death and matches actual dropped stacks to the original inventory. It stores the retained portion in the original player's Forge data for respawn. This cannot recover items already taken by a different mod, including Vanishing items already removed by the game. Fabric 1.15.2 uses vanilla death and respawn hooks.
+
+## Mod compatibility
+
+| Integration | Scope and test status |
+| --- | --- |
+| Curios | Modern Forge and NeoForge use the drop-rule event when the compatible API is present. Verified on NeoForge 1.21.1 with Curios 9.5.1 |
+| Trinkets and Accessories | Optional callback adapters for compatible API versions. Live pack testing remains open |
+| Aether and Baubles-style equipment | Covered when an item uses ordinary inventory or a supported slot API. No direct legacy Baubles adapter |
+| Corpse | Tested on NeoForge 1.21.1 with Corpse 1.1.13 |
+| YIGD, GraveStone, Corail Tombstone and other grave mods | Unverified. Modern editions temporarily remove retained items before ordinary death processing, leaving the remainder for drop collectors |
+
+Mods that snapshot inventory before death, cancel death late or independently restore all items can interfere. Remove other retention mods before testing. Invalid slot equipment may be rejected by the owning mod on respawn.
+
+## What was tested
+
+- **All 14 JARs** were compiled and checked for matching loader metadata, Minecraft version, Java class version and required classes. Each packaged retention policy was exercised independently with randomized rounding, XP and item checks.
+- **All six Fabric targets** reached dedicated server settings initialization with the player, server and command classes loaded. Fabric 1.19.2, 1.20.1 and 1.21.1 also ran the editor and death tests using mocked players and actual Minecraft item stacks.
+- **Forge and NeoForge** had early dedicated server startup checks through the EULA prompt. Forge 1.12.2 stops before full mod loading. Startup alone does not confirm a complete death and respawn.
+- **NeoForge 1.21.1** also had an in-world server test with a simulated player connection, Curios and Corpse. With 50% retention, 32 dirt split into 16 kept and 16 in the corpse. Equipment and 100 XP returned. A valid Curios ring item survived normally and went to the corpse when classified as a backpack with DROP. In a separate SPECIFIC test, only the selected cargo and equipped accessory stayed, all 1,395 XP returned and the corpse held the gear and zero XP.
+
+Client rendering, multiplayer playthroughs and every combination of accessory and grave mods have not been tested on every version.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| Everything stays | Check the vanilla gamerule, ALL mode, slot protections, `extraKeepPercent` and competing retention mods |
+| Changes have no effect | Confirm the active world file and server. Use `/bki reload` on modern builds. Restart legacy builds |
+| Nothing stays | Check `enabled`, the PvP rule, exclusions and the log for invalid settings. Initial configuration errors disable filtering |
+| The Config button is missing | Check the loader and game version. Install compatible Mod Menu on modern Fabric. Use the properties file on legacy |
+| Items go missing or appear twice | Stop testing on that save. Reproduce in a fresh world with just the loader, this mod and the suspected integration |
+
+Before deploying a pack, test a normal death, a cancelled death, a death with a backpack, and reconnecting from the death screen. Count each item across player, grave and ground. Confirm kept XP cannot be collected twice.
+
+[Open an issue](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/issues/new) with Minecraft, loader, Java and mod versions, relevant config keys, reproduction steps, expected and actual item counts, and a redacted log excerpt. Remove private paths, addresses and tokens.
+
+## Building and maintaining the mod
+
+Use a Bash shell, Python 3.10+, curl and JDKs 17, 21 and 25. Set `JAVA_HOME` and `PATH` to JDK 21 for Gradle and legacy compilation. Point `JAVA25_HOME` at JDK 25 for 26.x. Use the included wrappers. The first build downloads Minecraft, mappings, loader and build dependencies.
+
+```bash
+./build.sh                         # all 14 builds
+./build.sh fabric19 forge20 neo21  # selected builds
+./build.sh legacy fabric26         # three Java 8 Forge JARs and two 26.x Fabric JARs
+python3 checks/verify.py           # after building all targets
+```
+
+The verification script uses `javac` from JAVA25_HOME or PATH. It runs each check with `JAVA8_HOME`, `JAVA17_HOME`, `JAVA21_HOME` or `JAVA25_HOME` when set, falling back to JDK 25. Verified JARs and checksums go to `build/release/`.
+
+| Source or target | Purpose |
+| --- | --- |
+| `common/`, `mc20/`, `mc21/` | Shared modern policy, mixins, commands, editor and version-specific helpers |
+| `fabric15`, `fabric19`, `fabric20`, `fabric21` | Fabric Loom builds |
+| `forge19`, `forge20`, `forge21` | Forge builds. Forge 1.21.1 uses its own Gradle 8.8 wrapper and official runtime mappings |
+| `neo20`, `neo21` | NeoForge builds. NeoForge 1.20.1 uses the older Forge package names |
+| `legacy/` | Java 8 policy and generated Forge event handlers. Run `python3 legacy/build.py 1.12.2` for one legacy Forge target |
+| `build26.py` | Generates and compiles the unobfuscated 26.x ports. Run with JDK 25 on PATH and an exact supported version for a single target |
+| `tests/` and `checks/` | Fabric JUnit tests and packaged policy verification |
+
+After editing the shared sources, run `python3 port19.py` and `python3 legacy/fabric15.py` at the repository root. Review and commit the generated compatibility sources. The 26.x and legacy Forge scripts regenerate during compilation. Gradle JARs land in each project's `build/libs/`. Python builds land in `build/<version>/`.
+
+## License
+
+The mod is published with source available for inspection. All rights reserved. Third-party tools and dependencies retain their respective licenses.

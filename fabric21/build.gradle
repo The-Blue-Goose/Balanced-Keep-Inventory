@@ -1,0 +1,27 @@
+plugins { id 'fabric-loom' version '1.10.5' }
+dependencies {
+ minecraft 'com.mojang:minecraft:1.21.1'
+ mappings loom.officialMojangMappings()
+ modImplementation 'net.fabricmc:fabric-loader:0.16.14'
+}
+version='0.2.0'
+group='dev.balanced'
+base.archivesName='balancedkeep-fabric21-1.21.1'
+java.toolchain.languageVersion=JavaLanguageVersion.of(21)
+sourceSets.main.java.srcDirs += ['../common','../mc21']
+repositories { mavenCentral() }
+sourceSets.test.java.srcDir '../tests'
+dependencies {
+    testImplementation 'net.fabricmc:fabric-loader-junit:0.16.14'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testImplementation 'org.mockito:mockito-core:5.15.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+test {
+    useJUnitPlatform()
+    workingDir = file("build/test-home")
+    doFirst { workingDir.mkdirs() }
+}
+
+repositories { maven { url='https://maven.terraformersmc.com/releases/' } }
+dependencies { modCompileOnly('com.terraformersmc:modmenu:11.0.3') { transitive=false } }

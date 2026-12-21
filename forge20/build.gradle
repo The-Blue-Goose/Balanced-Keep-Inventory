@@ -1,0 +1,16 @@
+plugins { id 'net.neoforged.moddev.legacyforge' version '2.0.107' }
+legacyForge { version='1.20.1-47.4.5' }
+jar { manifest.attributes('MixinConfigs':'balanced.mixins.json') }
+version='0.2.0'
+group='dev.balanced'
+base.archivesName='balancedkeep-forge20-1.20.1'
+java.toolchain.languageVersion=JavaLanguageVersion.of(17)
+sourceSets.main.java.srcDirs += ['../common','../mc20']
+// NeoForge 47 uses SRG method names in production. Include both targets for dev and runtime.
+def aliases = [die:'m_6667_',restoreFrom:'m_9015_',addAdditionalSaveData:'m_7380_',readAdditionalSaveData:'m_7378_',loadLevel:'m_130006_']
+def shared = tasks.register('prepareCommon',Sync) {
+    from '../common'
+    into layout.buildDirectory.dir('generated/legacy')
+    filter { line -> aliases.inject(line) { s,k,v -> s.replace('method="'+k+'"','method={"'+k+'","'+v+'"}') } }
+}
+sourceSets.main.java.setSrcDirs(['src/main/java','../mc20',shared])

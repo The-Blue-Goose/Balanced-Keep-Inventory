@@ -1,0 +1,1 @@
+{"required":true,"package":"dev.balanced.mixin","compatibilityLevel":"JAVA_17","minVersion":"0.8","mixins":["PlayerMixin","ServerMixin","CommandsMixin"],"injectors":{"defaultRequire":1}}

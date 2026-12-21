@@ -1,0 +1,126 @@
+package dev.balanced;
+
+import java.util.*;
+import net.minecraft.item.*;
+import net.minecraft.entity.item.$DROP;
+import net.minecraft.entity.player.$PLAYER;
+import net.minecraft.nbt.$NBT;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.living.*;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import $FML.common.Mod;
+import $EVENT.*;
+
+$MOD
+public final class Balanced {
+    private static final Legacy rules=Legacy.INSTANCE;
+    private static final String KEY="BalancedKeepV2";
+    private final Map<$PLAYER,Plan> pending=new WeakHashMap<$PLAYER,Plan>();
+    $INIT
+
+    private static final class Plan {
+        final ItemStack[] original=new ItemStack[41];
+        final int[] amounts=new int[41];
+    }
+    private static boolean empty(ItemStack s) { return s==null || $EMPTY; }
+    private static int count(ItemStack s) { return $COUNT; }
+    private static $NBT data($PLAYER player) {
+        // Forge adds this public method to Entity at runtime.
+        try { return ($NBT)player.getClass().getMethod("$DATA").invoke(player); }
+        catch (ReflectiveOperationException e) { System.err.println("[BalancedKeep] "+e); return null; }
+    }
+    private static boolean active($PLAYER p) {
+        return rules.enabled && !p.field_70170_p.field_72995_K && !$GAMERULE;
+    }
+    @SubscribeEvent(priority=EventPriority.LOWEST)
+    public void before(LivingDeathEvent event) {
+        if (!(event.$LIVING instanceof $PLAYER)) return;
+        $PLAYER p=($PLAYER)event.$LIVING;
+        if (!active(p)) return;
+        pending.remove(p);
+        $NBT root=data(p);
+        if(root==null)return;
+        root.func_82580_o(KEY);
+        if(rules.pvp && event.$SOURCE.$ATTACKER instanceof $PLAYER && event.$SOURCE.$ATTACKER!=p) return;
+        Plan plan=new Plan();
+        int limit=Math.min(41,p.field_71071_by.func_70302_i_());
+        for(int i=0;i<limit;i++) {
+            ItemStack s=p.field_71071_by.func_70301_a(i);
+            if(empty(s) || ($VANISH))continue;
+            Item item=s.func_77973_b();
+            String id=String.valueOf($ID);
+            int decision=rules.decision(id,s.func_77984_f(),$TOOL,$ARMOR,i);
+            if(decision<0)continue;
+            plan.original[i]=s;
+            plan.amounts[i]=decision==1?-1:count(s);
+        }
+        rules.allocate(plan.amounts);
+        pending.put(p,plan);
+        $NBT tag=new $NBT();
+        if(!rules.xp.equals("NONE")) {
+            tag.func_74768_a("xp",rules.retained(p.field_71068_ca,p.field_71106_cc,p.func_71050_bK()));
+            p.field_71068_ca=p.field_71067_cb=0;
+            p.field_71106_cc=0;
+        }
+        root.$PUT(KEY,tag);
+    }
+
+    // Keep only actual drops, never copies from the pre-death snapshot.
+    @SubscribeEvent(priority=EventPriority.HIGHEST)
+    public void drops(LivingDropsEvent event) {
+        if(!(event.$LIVING instanceof $PLAYER))return;
+        $PLAYER p=($PLAYER)event.$LIVING;
+        Plan plan=pending.remove(p);
+        if(plan==null)return;
+        $NBT root=data(p);
+        if(root==null || !root.func_74764_b(KEY))return;
+        $NBT tag=root.func_74775_l(KEY);
+        Iterator<$DROP> it=event.$DROPS.iterator();
+        while(it.hasNext()) {
+            ItemStack stack=it.next().func_92059_d();
+            if(empty(stack))continue;
+            int slot=-1;
+            for(int i=0;i<plan.original.length;i++) {
+                if(plan.original[i]==stack){slot=i;break;}
+                if(slot==-1 && plan.original[i]!=null && plan.original[i].func_77973_b()==stack.func_77973_b()
+                    && Objects.equals(plan.original[i].func_77978_p(),stack.func_77978_p())
+                    && plan.original[i].func_77952_i()==stack.func_77952_i()) slot=i;
+            }
+            if(slot<0)continue;
+            plan.original[slot]=null;
+            int amount=plan.amounts[slot];
+            if(amount==0) continue;
+            if(amount<0 || amount>=count(stack))amount=count(stack);
+            $NBT encoded=stack.func_77955_b(new $NBT());
+            if(amount==count(stack)) it.remove();
+            else encoded=stack.func_77979_a(amount).func_77955_b(new $NBT());
+            tag.$PUT("slot"+slot,encoded);
+        }
+    }
+
+    @SubscribeEvent
+    public void clonePlayer(PlayerEvent.Clone event) {
+        if(!event.$DEATH)return;
+        $PLAYER old=event.$OLD, p=event.$NEW;
+        pending.remove(old);
+        $NBT root=data(old);
+        if(root==null || !root.func_74764_b(KEY))return;
+        $NBT tag=root.func_74775_l(KEY);
+        root.func_82580_o(KEY);
+        for(int slot=0;slot<41;slot++){
+            if(!tag.func_74764_b("slot"+slot)) continue;
+            $NBT entry=tag.func_74775_l("slot"+slot);
+            ItemStack s=$READ;
+            if(empty(s))continue;
+            if(rules.wear>0 && s.func_77984_f()) {
+                int max=s.func_77958_k();
+                s.$DAMAGE((int)Math.min(max-1L,(long)s.func_77952_i()+(long)Math.ceil(max*(rules.wear/100d))));
+            }
+            if(slot<p.field_71071_by.func_70302_i_() && empty(p.field_71071_by.func_70301_a(slot)))
+                p.field_71071_by.func_70299_a(slot,s);
+            else if(!p.field_71071_by.func_70441_a(s) && !empty(s)) p.func_71019_a(s,false);
+        }
+        int xp=tag.func_74762_e("xp");
+        if(xp>0 && p.field_71068_ca==0 && p.field_71106_cc==0)p.$XP(xp);
+    }
+}

@@ -1,0 +1,11 @@
+plugins { id 'fabric-loom' version '1.10.5' }
+dependencies {
+ minecraft 'com.mojang:minecraft:1.15.2'
+ mappings loom.officialMojangMappings()
+ modImplementation 'net.fabricmc:fabric-loader:0.16.14'
+}
+version='0.2.0'
+group='dev.balanced'
+base.archivesName='balancedkeep-fabric15-1.15.2'
+java.toolchain.languageVersion=JavaLanguageVersion.of(17)
+tasks.withType(JavaCompile).configureEach { options.release = 8 }

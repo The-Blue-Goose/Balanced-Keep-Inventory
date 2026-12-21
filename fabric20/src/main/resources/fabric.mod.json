@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "balancedkeep",
+  "version": "0.2.0",
+  "name": "Balanced Keep Inventory",
+  "environment": "*",
+  "mixins": [
+    "balanced.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.20.1",
+    "java": ">=17"
+  },
+  "entrypoints": {
+    "modmenu": [
+      "dev.balanced.Menu"
+    ]
+  }
+}

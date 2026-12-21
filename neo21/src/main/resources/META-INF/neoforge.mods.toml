@@ -1,0 +1,17 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="balancedkeep"
+version="0.2.0"
+displayName="Balanced Keep Inventory"
+description="Per-world inventory and XP retention."
+[[dependencies.balancedkeep]]
+modId="minecraft"
+mandatory=true
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+[[mixins]]
+config="balanced.mixins.json"

@@ -1,0 +1,160 @@
+package dev.balanced;
+
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.*;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.GameRules;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+import java.nio.file.*;
+import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class DeathTest {
+    @BeforeAll static void boot() throws Exception {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+        Class.forName("net.minecraft.commands.Commands");
+    }
+    @Test void rules() {
+        assertEquals(352,Policy.points(16,0,42));
+        assertEquals(394,Policy.points(17,0,47));
+        assertEquals(1507,Policy.points(31,0,121));
+        assertEquals(1628,Policy.points(32,0,130));
+        assertEquals(100,Policy.retained(Policy.XP.PARTIAL,30,1395,50));
+        assertEquals(49,Policy.retained(Policy.XP.PARTIAL,7,91,50));
+        assertEquals(0,Policy.retained(Policy.XP.NONE,7,91,50));
+        assertEquals(45,Policy.retained(Policy.XP.CUSTOM,7,91,50));
+        assertEquals(91,Policy.retained(Policy.XP.FULL,7,91,50));
+        for (var mode : Policy.Mode.values()) {
+            assertEquals(Set.of("ALL","DURABILITY","TOOLS_ARMOR","TOOLS").contains(mode.name()),Policy.keep(mode,true,true,false));
+            assertEquals(Set.of("ALL","DURABILITY","TOOLS_ARMOR","ARMOR").contains(mode.name()),Policy.keep(mode,true,false,true));
+        }
+    }
+    static void invoke(ServerPlayer p,String suffix,Object...args) throws Exception {
+        var m = Arrays.stream(ServerPlayer.class.getDeclaredMethods()).filter(x -> x.getName().endsWith("balanced$"+suffix)).findFirst().orElseThrow();
+        m.setAccessible(true);
+        m.invoke(p,args);
+    }
+    @Test void death(@TempDir Path dir) throws Exception {
+        MinecraftServer server = mock(MinecraftServer.class);
+        when(server.getWorldPath(any())).thenReturn(dir);
+        ServerLevel level = mock(ServerLevel.class);
+        when(level.getGameRules()).thenReturn(new GameRules());
+        ServerPlayer old = mock(ServerPlayer.class), fresh = mock(ServerPlayer.class);
+        for (var p : List.of(old,fresh)) {
+            when(p.getServer()).thenReturn(server);
+            when(p.level()).thenReturn(level);
+            when(p.getInventory()).thenReturn(new Inventory(p));
+        }
+        Files.writeString(dir.resolve("balancedkeep.properties"),"wearPercent=2\nalwaysKeep=minecraft:apple\n");
+        Rules.reload(server);
+        Inventory inv = old.getInventory();
+        inv.setItem(1,new ItemStack(Items.IRON_PICKAXE));
+        inv.setItem(2,new ItemStack(Items.DIRT,64));
+        inv.setItem(3,new ItemStack(Items.APPLE,3));
+        inv.setItem(39,new ItemStack(Items.DIAMOND_HELMET));
+        inv.setItem(40,new ItemStack(Items.SHIELD));
+        old.experienceLevel = 30;
+        invoke(old,"begin",null,null);
+        assertEquals(0,old.experienceLevel);
+        assertEquals(64,inv.getItem(2).getCount());
+        for (int i : new int[]{1,3,39,40}) assertTrue(inv.getItem(i).isEmpty());
+        inv.clearContent();
+        invoke(old,"finish",null,null);
+        invoke(fresh,"restore",old,false,null);
+        verify(fresh).giveExperiencePoints(100);
+        assertEquals(5,fresh.getInventory().getItem(1).getDamageValue());
+        assertEquals(3,fresh.getInventory().getItem(3).getCount());
+        for (int i : new int[]{1,3,39,40}) assertFalse(fresh.getInventory().getItem(i).isEmpty());
+        assertTrue(inv.isEmpty());
+        invoke(fresh,"restore",old,false,null);
+        verify(fresh,times(1)).giveExperiencePoints(100);
+    }
+    @Test void allocation() {
+        Random rng = new Random(234);
+        for (int pct=0;pct<=100;pct++) {
+            for (int trial=0;trial<100;trial++) {
+                int[] base=rng.ints(rng.nextInt(42),0,65).toArray();
+                int[] kept=base.clone();
+                Policy.allocate(kept,pct,rng);
+                int target=Arrays.stream(base).sum()*pct;
+                int total=Arrays.stream(kept).sum();
+                assertTrue(total==target/100 || total==(target+99)/100);
+                for(int i=0;i<base.length;i++) assertTrue(kept[i]>=0 && kept[i]<=base[i]);
+            }
+        }
+        int[] singles=new int[40]; Arrays.fill(singles,1);
+        Policy.allocate(singles,50,rng);
+        assertEquals(20,Arrays.stream(singles).sum());
+        int[] huge={Integer.MAX_VALUE};
+        Policy.allocate(huge,50,rng);
+        assertTrue(huge[0]==1073741823 || huge[0]==1073741824);
+    }
+
+    @Test void backpacksAndValidation(@TempDir Path dir) throws Exception {
+        Path config=dir.resolve("world.properties");
+        Properties p=Rules.defaults();
+        assertEquals("0",p.getProperty("extraKeepPercent"));
+        assertEquals("NONE",p.getProperty("backpackRule"));
+        assertTrue(Rules.packName("netherite_backpack"));
+        assertFalse(Rules.packName("backpack_upgrade"));
+        ItemStack bag=new ItemStack(Items.CHEST);
+        p.setProperty("backpackItems","minecraft:chest");
+        Rules r=Rules.save(config,p);
+        assertEquals(0,r.decision(bag,0));
+        assertEquals(1,r.decision(bag,-1));
+        p.setProperty("backpackRule","KEEP");
+        assertEquals(1,Rules.save(config,p).decision(bag,0));
+        p.setProperty("backpackRule","DROP");
+        p.setProperty("extraKeepPercent","100");
+        p.setProperty("mode","ALL");
+        r=Rules.save(config,p);
+        assertEquals(-1,r.decision(bag,-1));
+        assertEquals(-1,r.decision(bag,0));
+        String previous=Files.readString(config);
+        for (String bad:List.of("-1","101","12.5","","x")) {
+            p.setProperty("extraKeepPercent",bad);
+            assertThrows(IllegalArgumentException.class,()->Rules.save(config,p));
+            assertEquals(previous,Files.readString(config));
+        }
+        assertEquals("DROP",Rules.read(config).getProperty("backpackRule"));
+    }
+
+    @Test void splitCancelAndRespawn(@TempDir Path dir) throws Exception {
+        MinecraftServer server=mock(MinecraftServer.class);
+        when(server.getWorldPath(any())).thenReturn(dir);
+        ServerLevel level=mock(ServerLevel.class);
+        GameRules rules=new GameRules();
+        when(level.getGameRules()).thenReturn(rules);
+        ServerPlayer old=mock(ServerPlayer.class), fresh=mock(ServerPlayer.class);
+        for(var p:List.of(old,fresh)) {
+            when(p.getServer()).thenReturn(server);
+            when(p.level()).thenReturn(level);
+            when(p.getInventory()).thenReturn(new Inventory(p));
+        }
+        Files.writeString(dir.resolve("balancedkeep.properties"),"extraKeepPercent=50\nalwaysDrop=minecraft:apple\n");
+        Rules.reload(server);
+        Inventory inv=old.getInventory();
+        inv.setItem(1,new ItemStack(Items.DIRT,64));
+        inv.setItem(2,new ItemStack(Items.APPLE,8));
+        inv.setItem(3,new ItemStack(Items.IRON_PICKAXE));
+        invoke(old,"begin",null,null);
+        assertEquals(32,inv.getItem(1).getCount());
+        assertEquals(8,inv.getItem(2).getCount());
+        invoke(old,"finish",null,null);
+        assertEquals(64,inv.getItem(1).getCount());
+        verify(old,never()).drop(any(ItemStack.class),anyBoolean());
+        invoke(old,"begin",null,null);
+        inv.clearContent();
+        invoke(old,"finish",null,null);
+        invoke(fresh,"restore",old,false,null);
+        assertEquals(32,fresh.getInventory().getItem(1).getCount());
+        assertTrue(fresh.getInventory().getItem(2).isEmpty());
+        assertTrue(fresh.getInventory().getItem(3).is(Items.IRON_PICKAXE));
+    }
+}
