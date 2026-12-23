@@ -1,5 +1,18 @@
 # Release notes
 
+## [0.2.11 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.11)
+
+**Bags → Drop bags intact** is on for new installations. Backpacks, satchels, shulker boxes and bundles go through normal death drops with their contents inside. Compatible graves can collect them. This takes priority over BKI’s normal gear, slot and extra-item protections, including supported equipped slots.
+
+- Turn it off to reveal **Cargo** on modern versions. Each type starts at 50% contents loss on a fresh config. The container stays with you.
+- Set one type’s contents loss to zero to choose **Keep**, **Drop** or **None** under Bags. Java 8 builds offer whole-item rules only.
+- Existing configs retain their old settings. Switching intact drops on and off preserves custom rates. Vanilla keepInventory, death bypasses and native enchantment behavior still apply.
+
+Tested on NeoForge 1.21.1 with Curios and Corpse. All eleven containers returned with the same 32 items each, including an equipped shulker. A second run with the switch off verified partial loss and recovery.
+
+[Settings and examples](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#drop-bags-intact)
+
+
 ## [0.2.10 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.10)
 
 **Keep the container and risk the contents.** In the new **Cargo** tab, set the drop rate for supported backpacks, bundles or vanilla shulker boxes independently. Set a fixed percentage like 50 or a range like 40-60. All three default to zero.

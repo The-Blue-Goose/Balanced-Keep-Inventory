@@ -41,7 +41,8 @@ final class LegacyEditor {
         {list("alwaysKeep","Always keep","Protect these items in addition to the mode."),
          list("itemWhitelist","Whitelist","Add your items to preset protections."),
          list("alwaysDrop","Always drop","Exclude items even from percentage splits.")},
-        {new Row("backpackRule","Backpacks","Keep or drop the whole bag with its cargo.","NONE","KEEP","DROP"),
+        {flag("dropContainersIntact","Drop bags intact","Off lets you choose a whole-bag rule."),
+         new Row("backpackRule","Backpacks","Keep or drop the whole bag with its cargo.","NONE","KEEP","DROP"),
          list("backpackItems","Extra backpacks","Recognize additional storage items.")},
         {new Row("wearPercent","Durability tax %","Cost as a percent of maximum durability."),
          new Row("wearCoveragePercent","Items taxed %","Share of kept gear to charge."),
@@ -76,7 +77,8 @@ final class LegacyEditor {
             case "respectVanishing": return !oldest;
             case "toolItems": return mode.contains("TOOLS");
             case "armorItems": return mode.contains("ARMOR");
-            case "backpackItems": return !value("backpackRule").equalsIgnoreCase("NONE");
+            case "backpackRule": return !on("dropContainersIntact");
+            case "backpackItems": return !on("dropContainersIntact") && !value("backpackRule").equalsIgnoreCase("NONE");
             case "minKeepPercent": case "maxKeepPercent": return !mode.equals("ALL") && on("splitEnabled");
             case "splitMode": case "splitRounding": return visible("minKeepPercent")
                 && positive("maxKeepPercent") && !value("minKeepPercent").equals("100");

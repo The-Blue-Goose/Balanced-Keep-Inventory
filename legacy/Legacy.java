@@ -27,6 +27,7 @@ public final class Legacy {
         Properties saved=new Properties();
         try(Reader reader=Files.newBufferedReader(FILE)) { saved.load(reader); }
         ItemSplit.migrate(saved);
+        saved.putIfAbsent("dropContainersIntact","false");
         defaults.putAll(saved);
         return defaults;
     }
@@ -44,6 +45,7 @@ public final class Legacy {
         mode=option("mode","ALL DURABILITY TOOLS_ARMOR TOOLS ARMOR SPECIFIC NONE");
         xp=option("experience","PARTIAL FULL NONE CUSTOM");
         pack=option("backpackRule","KEEP DROP NONE");
+        if(flag("dropContainersIntact")) pack="DROP";
         percent=num("percent"); wear=num("wearPercent");
         wearCoverage = num("wearCoveragePercent");
         int floor = Integer.parseInt(config.getProperty("minimumDurability").trim());

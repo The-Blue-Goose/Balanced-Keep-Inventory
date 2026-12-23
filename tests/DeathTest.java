@@ -97,6 +97,44 @@ class DeathTest {
         assertTrue(huge[0]==1073741823 || huge[0]==1073741824);
     }
 
+    @Test void intactContainersOverrideKeepAndPreserveCustomRates(@TempDir Path dir) throws Exception {
+        var path=dir.resolve("balancedkeep.properties");
+        var config=Rules.defaults();
+        config.setProperty("mode","ALL");
+        config.setProperty("keepHotbar","true");
+        config.setProperty("backpackRule","KEEP");
+        config.setProperty("backpackItems","minecraft:chest");
+        config.setProperty("splitEnabled","true");
+        config.setProperty("minKeepPercent","100");
+        config.setProperty("maxKeepPercent","100");
+        var intact=Rules.save(path,config);
+        assertTrue(intact.dropContainersIntact);
+        assertNull(Bags.stage(null,intact,null));
+        var items=List.of(Items.CHEST,Items.BUNDLE,Items.PURPLE_SHULKER_BOX);
+        for (var type:items) {
+            var bag=new ItemStack(type);
+            assertTrue(intact.forcedDrop(bag));
+            assertEquals(-1,intact.decision(bag,0));
+            assertEquals(-1,intact.decision(bag,-1));
+        }
+        assertEquals(1,intact.decision(new ItemStack(Items.IRON_SWORD),0));
+        config=Rules.read(path);
+        config.setProperty("dropContainersIntact","false");
+        var custom=Rules.save(path,config);
+        for(var type:items) {
+            var bag=new ItemStack(type);
+            assertEquals(1,custom.decision(bag,0));
+            assertEquals(50,custom.cargoRate(bag).roll());
+        }
+        Files.writeString(path,"backpackRule=KEEP\nbundleDropPercent=30-40\n");
+        var previous=Rules.save(path,Rules.read(path));
+        assertFalse(previous.dropContainersIntact);
+        assertEquals(0,previous.shulkerDrop.high());
+        assertEquals(0,previous.backpackDrop.high());
+        assertEquals(30,previous.bundleDrop.low());
+        assertEquals(40,previous.bundleDrop.high());
+    }
+
     @Test void backpacksAndValidation(@TempDir Path dir) throws Exception {
         Path config=dir.resolve("world.properties");
         Properties p=Rules.defaults();
@@ -105,6 +143,8 @@ class DeathTest {
         assertTrue(Rules.packName("netherite_backpack"));
         assertFalse(Rules.packName("backpack_upgrade"));
         ItemStack bag=new ItemStack(Items.CHEST);
+        p.setProperty("dropContainersIntact","false");
+        p.setProperty("backpackDropPercent","0");
         p.setProperty("backpackItems","minecraft:chest");
         Rules r=Rules.save(config,p);
         assertEquals(0,r.decision(bag,0));
@@ -255,6 +295,8 @@ class DeathTest {
         var props=Rules.defaults();
         props.setProperty("mode","NONE");
         props.setProperty("keepAccessories","false");
+        props.setProperty("dropContainersIntact","false");
+        props.setProperty("shulkerDropPercent","0");
         props.setProperty("shulkerRule","DROP");
         props.setProperty("backpackRule","DROP");
         props.setProperty("backpackItems","minecraft:chest");
@@ -383,6 +425,8 @@ class DeathTest {
         var props=Rules.defaults();
         ItemStack bag=new ItemStack(Items.BUNDLE);
         Path file=dir.resolve("balancedkeep.properties");
+        props.setProperty("dropContainersIntact","false");
+        props.setProperty("bundleDropPercent","0");
         assertEquals(0,Rules.save(file,props).decision(bag,10));
         props.setProperty("bundleRule","DROP");
         assertEquals(-1,Rules.save(file,props).decision(bag,-1));

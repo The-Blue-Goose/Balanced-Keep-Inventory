@@ -40,6 +40,12 @@ class EditorTest {
         pct.setValue("40");
         click(screen,"Even");
         click(screen,"Bags");
+        click(screen,"On");
+        click(screen,"Cargo");
+        var rates=screen.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).toList();
+        assertEquals(3,rates.size());
+        for(var rate:rates) { assertEquals("50",rate.getValue()); rate.setValue("0"); }
+        click(screen,"Bags");
         click(screen,"None");
         click(screen,"Items");
         click(screen,"On");
@@ -90,6 +96,12 @@ class EditorTest {
         var p=Rules.defaults();
         for(String k:java.util.List.of("percent","toolItems","armorItems","backpackItems","minimumDurability"))
             assertFalse(Editor.visible(p,k,true));
+        assertTrue(Editor.visible(p,"dropContainersIntact",true));
+        for(String k:java.util.List.of("backpackRule","shulkerRule","bundleRule","refillBags","bundleDropPercent","backpackDropPercent","shulkerDropPercent"))
+            assertFalse(Editor.visible(p,k,true));
+        p.setProperty("dropContainersIntact","false");
+        assertTrue(Editor.visible(p,"refillBags",true));
+        for(String k:java.util.List.of("bundleDropPercent","backpackDropPercent","shulkerDropPercent")) p.setProperty(k,"0");
         p.setProperty("experience","CUSTOM");
         p.setProperty("mode","TOOLS_ARMOR");
         p.setProperty("backpackRule","DROP");

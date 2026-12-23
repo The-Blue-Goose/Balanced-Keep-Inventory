@@ -11,8 +11,8 @@
 <meta property="og:image" content="https://the-blue-goose.github.io/Balanced-Keep-Inventory/assets/goosecraft.webp">
 <link rel="icon" href="assets/goose.svg">
 <link rel="preload" as="font" crossorigin href="assets/jersey.woff2" type="font/woff2">
-<link rel="stylesheet" href="site.css?inventory=7">
-<script defer src="site.js?inventory=7"></script>
+<link rel="stylesheet" href="site.css?inventory=8">
+<script defer src="site.js?inventory=8"></script>
 </head>
 <body id="top">
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -31,7 +31,7 @@
 <section class="hero" aria-labelledby="title">
 <div class="wrap">
 <div class="intro">
-<div class="meta"><span>v0.2.10 BETA</span> Minecraft Java Edition</div>
+<div class="meta"><span>v0.2.11 BETA</span> Minecraft Java Edition</div>
 <h1 id="title">Balanced<br>Keep Inventory</h1>
 <p>Keep your gear. Recover your cargo. Choose which items and how much XP you keep when you die.</p>
 <div class="actions"><a class="primary download" href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#downloads"><svg><use href="#down"/></svg>Download mod</a><a class="secondary" href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#configuration-reference"><svg><use href="#settings"/></svg>Configuration</a></div>
@@ -74,18 +74,18 @@
 <section id="faq" class="wrap split"><h2>FAQ</h2><div>
 <details><summary>How do I install it?</summary><p>Back up your world and close Minecraft. <a class="download" href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#downloads">Choose one JAR</a> for your exact loader and game version. Put it in the <code>mods</code> folder. For multiplayer, install the matching build on the server and clients.</p></details>
 <details><summary>Should I enable vanilla Keep Inventory?</summary><p>Leave it off. The mod is enabled by default. Turning the vanilla rule on keeps everything and bypasses the mod’s death penalties.</p></details>
-<details><summary>What does “Whole item” mean?</summary><p>Bags → Backpacks can keep or drop the entire item, including Thermal satchels and Quark seed pouches. Splitting and refilling contents requires a supported cargo adapter.</p></details>
+<details><summary>What does “Whole item” mean?</summary><p>New configs drop backpacks, satchels, bundles and shulker boxes with everything inside. A compatible grave can collect them. This also applies to supported equipment slots. Splitting and refilling contents requires a supported cargo adapter.</p></details>
 <details><summary>Do I need a configuration library?</summary><p>No. Forge and NeoForge have a built-in Config button under Mods → Balanced Keep Inventory, including Forge 1.7.10 and 1.12.2. Fabric uses optional Mod Menu, including <a href="https://modrinth.com/mod/modmenu/version/3umfHb6R">1.10.7 for Minecraft 1.15.2</a>. Restart after changing legacy settings. All versions support <code>config/balancedkeep.properties</code>. <a href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#configuration-and-presets">Browse presets ↗</a></p></details>
 <details><summary>How do I keep a random share of my inventory?</summary><p>On the Split tab, turn on Split extra items. Enter 40 and 60 to keep a random percentage in that range, or set both limits to 50 to keep half every time. Choose Even for proportional stacks or Random to draw individual items. Round up for the player, down for the grave, or leave rounding random. <a href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#split-extra-items">See examples ↗</a></p></details>
-<details><summary>Can I keep my backpack or shulker box and drop half its contents?</summary><p>On modern versions, set its drop rate to 50 in Cargo. Backpacks, bundles and shulkers have separate rates. Bring the original container to your grave and recovered items can return to their old slots. Without it, they fall at your feet once. <a href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#keep-the-backpack-and-risk-the-contents">See storage limits ↗</a></p></details>
+<details><summary>Can I keep my backpack or shulker box and drop half its contents?</summary><p>Turn off <strong>Bags → Drop bags intact</strong>. On modern versions, Cargo opens up separate rates for backpacks, bundles and shulkers. All three start at 50% on fresh configs. Existing settings are preserved. Bring the original container to your grave and recovered items can return to their old slots. Without it, they fall at your feet once. <a href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#keep-the-backpack-and-risk-the-contents">See storage limits ↗</a></p></details>
 <details><summary>What happens to Soulbound items?</summary><p>The enchantment mod handles their return, level loss and any durability cost. Ensorcellation keeps its own chance roll and permanent setting. Balanced Keep Inventory skips its own tax and item rules for matching enchantments. If a pack disables that effect, adjust Soulbound IDs under Gear. <a href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#soulbound-compatibility">Read the guide ↗</a></p></details>
 <details><summary>Can I request another version or report a conflict?</summary><p>Yes. <a href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/issues">Open a GitHub issue</a> with your Minecraft, loader and mod versions. Include steps to reproduce the problem. Requests for new ports are welcome, though support isn’t guaranteed.</p></details>
 </div></section></main>
 <footer><div class="wrap bar"><a class="brand" href="#top"><img src="assets/goose.svg" width="32" height="32" alt="">TheBlueGoose</a><small>Unofficial Minecraft mod. Not affiliated with Mojang or Microsoft.</small><a href="#top">Back to top ↑</a></div></footer>
 <dialog id="chooser" aria-labelledby="choose"><form method="dialog"><button aria-label="Close">×</button></form>
-<h2 id="choose">Download mod</h2><p>Balanced Keep Inventory · v0.2.10 Beta</p>
+<h2 id="choose">Download mod</h2><p>Balanced Keep Inventory · v0.2.11 Beta</p>
 <label for="loader">Mod loader</label><select id="loader"><option>Fabric</option><option>Forge</option><option>NeoForge</option></select>
 <label for="game">Minecraft version</label><select id="game"></select>
 <p id="runtime"></p><a class="primary" id="jar"><svg><use href="#down"/></svg>Download JAR</a>
-<a class="release" href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.10">All files on GitHub ↗</a></dialog>
+<a class="release" href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.11">All files on GitHub ↗</a></dialog>
 </body></html>

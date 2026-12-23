@@ -34,13 +34,15 @@ public final class Rules {
         # Round the total kept by the player UP, DOWN or RANDOM (weighted by the fraction).
         splitRounding=RANDOM
         # NONE, KEEP, DROP
+        # Drop portable containers with everything inside. Turn off for custom rules.
+        dropContainersIntact=true
         backpackRule=NONE
         bundleRule=NONE
         shulkerRule=NONE
-        # Any positive cargo rate protects the container, even on a zero roll. Use 50 or 40-60.
-        backpackDropPercent=0
-        bundleDropPercent=0
-        shulkerDropPercent=0
+        # When intact drops are off, a positive rate keeps the container. Use 50 or 40-60.
+        backpackDropPercent=50
+        bundleDropPercent=50
+        shulkerDropPercent=50
         refillBags=true
         backpackItems=#c:backpacks,#forge:backpacks,#travelersbackpack:custom_travelers_backpack,#usefulbackpacks:backpack
         keepAccessories=true
@@ -83,7 +85,7 @@ public final class Rules {
         }
     }
     final DropRange backpackDrop, bundleDrop, shulkerDrop;
-    final boolean refillBags;
+    final boolean dropContainersIntact, refillBags;
     final Set<String> backpacks;
     public final ItemSplit split;
     final Path file;
@@ -119,6 +121,12 @@ public final class Rules {
         Properties saved = new Properties();
         try (Reader r = Files.newBufferedReader(file)) { saved.load(r); }
         ItemSplit.migrate(saved);
+        // Files written before 0.2.11 used independent rules and zero for omitted rates.
+        if (!saved.containsKey("dropContainersIntact")) {
+            saved.setProperty("dropContainersIntact","false");
+            for (String key : List.of("backpackDropPercent","bundleDropPercent","shulkerDropPercent"))
+                saved.putIfAbsent(key,"0");
+        }
         p.putAll(saved);
         if (file.equals(Path.of("config","balancedkeep.properties"))) p.putIfAbsent("commandsEnabled","true");
         return p;
@@ -139,12 +147,14 @@ public final class Rules {
         this.file = file;
         props.putAll(values);
         split = new ItemSplit(props);
-        backpackRule = Backpack.valueOf(value("backpackRule").toUpperCase(Locale.ROOT));
-        bundleRule = Backpack.valueOf(value("bundleRule").toUpperCase(Locale.ROOT));
-        backpackDrop = DropRange.parse(value("backpackDropPercent"));
-        bundleDrop = DropRange.parse(value("bundleDropPercent"));
-        shulkerRule = Backpack.valueOf(value("shulkerRule").toUpperCase(Locale.ROOT));
-        shulkerDrop = DropRange.parse(value("shulkerDropPercent"));
+        dropContainersIntact = flag("dropContainersIntact");
+        // Keep the saved custom settings in props so toggling never resets a pack's choices.
+        backpackRule = containerRule("backpackRule");
+        bundleRule = containerRule("bundleRule");
+        shulkerRule = containerRule("shulkerRule");
+        backpackDrop = contentsLoss("backpackDropPercent");
+        bundleDrop = contentsLoss("bundleDropPercent");
+        shulkerDrop = contentsLoss("shulkerDropPercent");
         refillBags = flag("refillBags");
         backpacks = entries("backpackItems");
         mode = Mode.valueOf(value("mode").toUpperCase(Locale.ROOT));
@@ -163,6 +173,14 @@ public final class Rules {
         tools = entries("toolItems"); armor = entries("armorItems");
     }
 
+    private Backpack containerRule(String key) {
+        Backpack configured = Backpack.valueOf(value(key).toUpperCase(Locale.ROOT));
+        return dropContainersIntact ? Backpack.DROP : configured;
+    }
+    private DropRange contentsLoss(String key) {
+        DropRange configured = DropRange.parse(value(key));
+        return dropContainersIntact ? new DropRange(0,0) : configured;
+    }
     private String value(String key) { return props.getProperty(key).trim(); }
     private int number(String key) {
         int n = Integer.parseInt(value(key));

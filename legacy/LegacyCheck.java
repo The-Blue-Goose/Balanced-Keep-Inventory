@@ -26,6 +26,9 @@ public final class LegacyCheck {
         assert !editor.save();
         assert !new LegacyEditor(false).on("splitEnabled");
         editor.draft.setProperty("maxKeepPercent","80");
+        assert editor.rows(5).size()==1 && editor.on("dropContainersIntact");
+        editor.choose(editor.rows(5).get(0));
+        assert editor.visible("backpackRule");
         editor.draft.setProperty("backpackRule","KEEP");
         editor.draft.setProperty("backpackItems","extra:carrier");
         assert editor.save();
@@ -48,7 +51,7 @@ public final class LegacyCheck {
         assert r.enabled && r.wearFloor == 2 && r.wearCoverage == 100 && r.wear == 0;
         assert r.decision("minecraft:iron_pickaxe", true, true, false, 2) == 1;
         assert r.decision("minecraft:dirt", false, false, false, 2) == 0;
-        assert r.decision("example:backpack", false, false, false, 1) == 0;
+        assert r.decision("example:backpack", false, false, false, 1) == -1;
         r.pack = "KEEP";
         assert r.decision("example:backpack", false, false, false, 1) == 1;
         r.pack = "DROP";

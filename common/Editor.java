@@ -51,6 +51,7 @@ public final class Editor extends Panel {
             flag("protectFromBreaking","Protect from breaking","Off allows the tax to destroy gear. On respects the remaining uses below."),
             new Row("minimumDurability","Minimum durability","Minimum remaining uses, at least 1. Gear below this limit stays unchanged.")
         },{
+            flag("dropContainersIntact","Drop bags intact","On drops backpacks, satchels, bundles and shulker boxes with everything inside, even when equipped. Off opens Cargo. New configs start at 50% contents loss."),
             new Row("backpackRule","Backpacks","Whole bag rule. A positive Cargo rate always keeps the bag.","NONE","KEEP","DROP"),
             new Row("bundleRule","Bundles","Whole bundle rule. A positive Cargo rate always keeps the bundle.","NONE","KEEP","DROP"),
             new Row("shulkerRule","Shulker boxes","Applies to all vanilla colors. A positive Cargo rate always keeps the box.","NONE","KEEP","DROP")
@@ -80,6 +81,8 @@ public final class Editor extends Panel {
         if (key.equals("commandsEnabled")) return global;
         if (key.equals("enabled")) return true;
         if (!Boolean.parseBoolean(p.getProperty("enabled").trim())) return false;
+        if (Boolean.parseBoolean(p.getProperty("dropContainersIntact").trim()) &&
+                (bagRate(key) || key.endsWith("Rule") || key.equals("refillBags") || key.equals("backpackItems"))) return false;
         String mode=p.getProperty("mode").trim().toUpperCase(Locale.ROOT);
         return switch (key) {
             case "splitEnabled" -> !mode.equals("ALL");
@@ -90,7 +93,6 @@ public final class Editor extends Panel {
                 || (visible(p,"minKeepPercent",global) && positive(p.getProperty("maxKeepPercent"))
                     && !p.getProperty("minKeepPercent").trim().equals("100"));
             case "percent" -> p.getProperty("experience").trim().equalsIgnoreCase("CUSTOM");
-            case "bagsTab" -> visible(p,"backpackRule",global) || visible(p,"bundleRule",global) || visible(p,"shulkerRule",global);
             case "backpackRule" -> !activeBag(p,"backpackDropPercent",global,false);
             case "bundleRule" -> !activeBag(p,"bundleDropPercent",global,false);
             case "shulkerRule" -> !activeBag(p,"shulkerDropPercent",global,false);
@@ -164,11 +166,10 @@ public final class Editor extends Panel {
         button(x-146,top+198,92,"Cancel",b->onClose());
         if (draft == null) return;
         for (int t=0;t<TABS.length;t++) {
-            if (Arrays.stream(PAGES[t]).noneMatch(this::shown) && !((t==SPLIT_TAB || t==BAGS_TAB) && page==CARGO_TAB)) continue;
+            if (Arrays.stream(PAGES[t]).noneMatch(this::shown) && !(t==SPLIT_TAB && page==CARGO_TAB)) continue;
             int index=t;
             Button tab=button(x-147+37*t,top+31,36,TABS[t],b->{page=index;init();});
             tab.active=t!=page;
-            if (t==BAGS_TAB && page==CARGO_TAB) dynamicControls.put("bagsTab",tab);
             // ALL mode still needs Split when a partial bag drop is configured.
             if (t==SPLIT_TAB && page==CARGO_TAB && !visible(draft,"splitEnabled",server==null))
                 dynamicControls.put("splitMode",tab);
@@ -256,7 +257,7 @@ public final class Editor extends Panel {
             }
             for (String key:List.of("backpackDropPercent","bundleDropPercent","shulkerDropPercent")) {
                 try { Rules.DropRange.parse(draft.getProperty(key).trim()); }
-                catch (IllegalArgumentException invalid) { error="Bags: use 0–100 or a range like 40-60."; return; }
+                catch (IllegalArgumentException invalid) { error="Cargo: use 0–100 or a range like 40-60."; return; }
             }
             Rules.save(file,draft);
             if (server!=null) server.execute(()->{
@@ -281,6 +282,10 @@ public final class Editor extends Panel {
             for (Row row : PAGES[page]) { if(!shown(row)) continue; g.drawString(font,row.name,x-143,y,0xeeeeee); y+=24; }
         }
         String hint=error.isEmpty()?"Hover for details  •  Percentages range from 0 to 100":error;
+        if (error.isEmpty() && page==BAGS_TAB && draft!=null)
+            hint=Boolean.parseBoolean(draft.getProperty("dropContainersIntact").trim())
+                ? "Turn off to customize each container in Cargo."
+                : "Set a Cargo rate to 0 for its whole-item rule.";
         g.drawCenteredString(font,font.plainSubstrByWidth(hint,298),x,top+183,error.isEmpty()?0xbac5d2:0xff8989);
         super.render(g,mx,my,delta);
     }
