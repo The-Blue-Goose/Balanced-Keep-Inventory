@@ -41,7 +41,7 @@ public final class Slots {
                     Rules r = Rules.forPlayer(p);
                     if (r != null && !stack.isEmpty()) {
                         if (r.decision(stack,-1) == 1) return keep;
-                        if (r.forcedDrop(stack) && !(r.vanishing && Version.vanishes(stack)))
+                        if (r.forcedDrop(stack) && !r.delegated(stack) && !(r.vanishing && Version.vanishes(stack)))
                             return drop;
                     }
                 }
@@ -60,7 +60,7 @@ public final class Slots {
             Method add = event.getClass().getMethod("addOverride",Predicate.class,rule);
             add.invoke(event,(Predicate<ItemStack>)(s -> r.decision(s,-1) == 1),rule.getField("ALWAYS_KEEP").get(null));
             if (r.backpackRule == Rules.Backpack.DROP || !r.drop.isEmpty())
-                add.invoke(event,(Predicate<ItemStack>)(s -> !s.isEmpty() && r.forcedDrop(s)
+                add.invoke(event,(Predicate<ItemStack>)(s -> !s.isEmpty() && r.forcedDrop(s) && !r.delegated(s)
                     && !(r.vanishing && Version.vanishes(s))),rule.getField("ALWAYS_DROP").get(null));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) { System.err.println("[BalancedKeep] "+ex); }
     }

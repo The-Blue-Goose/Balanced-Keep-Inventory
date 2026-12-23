@@ -4,12 +4,22 @@ root=P('fabric15/src/main')
 out=root/'java'
 shutil.copy('legacy/Legacy.java',out)
 shutil.copy('common/DurabilityTax.java',out)
+shutil.copy('common/Soulbound.java',out)
 shutil.copy('legacy/defaults.properties',root/'resources/balancedkeep-defaults.properties'.strip())
 s=P('common/PlayerMixin.java').read_text()
 s=s.replace('Rules rules = Rules.forPlayer(p);','Legacy rules = Legacy.INSTANCE;').replace('if (rules == null) return;', '''if (!rules.enabled || p.isSpectator() || p.level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY)) return;
         if (rules.pvp && cause!=null && cause.getEntity() instanceof ServerPlayer && cause.getEntity()!=p) return;''')
 s=s.replace('.getInventory()', '.inventory').replace('.level()', '.level').replace('var inv =','net.minecraft.world.entity.player.Inventory inv =')
 s=s.replace('int decision = rules.decision(s,i);','''if (s.isEmpty() || rules.vanishing && net.minecraft.world.item.enchantment.EnchantmentHelper.hasVanishingCurse(s)) continue;
+            if (!rules.soulbound.isEmpty() && s.isEnchanted()) {
+                net.minecraft.nbt.ListTag tags=s.getEnchantmentTags();
+                boolean delegated=false;
+                for(int j=0;j<tags.size();j++) {
+                    net.minecraft.nbt.CompoundTag tag=tags.getCompound(j);
+                    if(tag.getInt("lvl")>0 && Soulbound.matches(rules.soulbound,tag.getString("id"))) { delegated=true; break; }
+                }
+                if(delegated)continue;
+            }
             net.minecraft.world.item.Item item=s.getItem();
             String id=net.minecraft.core.Registry.ITEM.getKey(item).toString();
             boolean armor = item instanceof net.minecraft.world.item.ArmorItem || item instanceof net.minecraft.world.item.ElytraItem;

@@ -5,7 +5,7 @@ minecraft {
 }
 dependencies { minecraft 'net.minecraftforge:forge:1.21.1-52.1.2' }
 jar { manifest.attributes('MixinConfigs':'balanced.mixins.json') }
-version='0.2.3'
+version='0.2.4'
 group='dev.balanced'
 base.archivesName='balancedkeep-forge21-1.21.1'
 java.toolchain.languageVersion=JavaLanguageVersion.of(21)

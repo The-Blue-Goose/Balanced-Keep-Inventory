@@ -4,13 +4,20 @@ dependencies {
  mappings loom.officialMojangMappings()
  modImplementation 'net.fabricmc:fabric-loader:0.16.14'
 }
-version='0.2.3'
+version='0.2.4'
 group='dev.balanced'
 base.archivesName='balancedkeep-fabric21-1.21.1'
 java.toolchain.languageVersion=JavaLanguageVersion.of(21)
 sourceSets.main.java.srcDirs += ['../common','../mc21']
 repositories { mavenCentral() }
-sourceSets.test.java.srcDir '../tests'
+// 1.21 enchantments are registry holders. Supply one in the isolated item test.
+def adaptTests = tasks.register('adaptTests', Sync) {
+    from '../tests'
+    into layout.buildDirectory.dir('generated/test21')
+    filter { line -> line.replace('gear.enchant(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING,1);',
+        'var holder = net.minecraft.core.Holder.Reference.createStandAlone(mock(net.minecraft.core.HolderOwner.class),net.minecraft.world.item.enchantment.Enchantments.UNBREAKING); gear.enchant(holder,1);') }
+}
+sourceSets.test.java.srcDir adaptTests
 dependencies {
     testImplementation 'net.fabricmc:fabric-loader-junit:0.16.14'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'

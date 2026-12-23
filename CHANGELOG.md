@@ -1,5 +1,17 @@
 # Release notes
 
+## [0.2.4 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.4)
+
+**Soulbound compatibility** is enabled by default for applied enchantments named `soulbound` or `soul_bound` in any namespace. Their owning mod handles item return, charges and damage. Balanced Keep Inventory skips its own tax, drops and percentage rules for those items.
+
+- Tested Soulbound Enchantment 1.0.1 with and without Corpse 1.1.13, Corail Tombstone 9.5.6 and You’re in Grave Danger 2.0.13 on NeoForge 1.21.1 with a simulated player.
+- Customize **Gear → Soulbound IDs** or `soulboundEnchantments` in the file. If a pack disables a mod’s return effect, remove its matching rule or clear the list. Legacy builds use the file.
+- Stored enchanted books follow normal rules. Other mod combinations and loaders need pack testing.
+
+[Compatibility and setup](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#soulbound-compatibility) · [Download table](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#downloads)
+
+Install one matching JAR and back up your world before testing this beta.
+
 ## [0.2.3 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.3)
 
 **Add items to a preset and choose how much gear pays a durability tax.**

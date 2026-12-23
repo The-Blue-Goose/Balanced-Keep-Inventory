@@ -33,7 +33,8 @@ public final class Editor extends Panel {
             flag("respectVanishing","Respect Vanishing","Leave cursed items to normal death handling."),
             flag("vanillaPvp","Normal PvP deaths","Bypass this policy when another player deals the killing blow."),
             new Row("toolItems","Extra tools",IDS),
-            new Row("armorItems","Extra armor",IDS)
+            new Row("armorItems","Extra armor",IDS),
+            new Row("soulboundEnchantments","Soulbound IDs","Applied enchantments handled by other mods. Comma-separated IDs or *:soulbound. Blank disables.")
         },{
             new Row("alwaysKeep","Always keep",IDS),
             new Row("itemWhitelist","Item whitelist","Keep extra items alongside the preset. "+IDS),
@@ -142,8 +143,8 @@ public final class Editor extends Panel {
             } else {
                 boolean minimum=key.equals("minimumDurability");
                 boolean number=minimum || key.endsWith("Percent") || key.equals("percent");
-                EditBox field=new EditBox(font,x+3,y+1,number?141:96,18,Component.literal(row.name));
-                if (!number) button(x+103,y,42,"Pick",b->minecraft.setScreen(
+                EditBox field=new EditBox(font,x+3,y+1,number || key.equals("soulboundEnchantments")?141:96,18,Component.literal(row.name));
+                if (!number && !key.equals("soulboundEnchantments")) button(x+103,y,42,"Pick",b->minecraft.setScreen(
                     new Picker(this,row.name,field.getValue(),text->{
                         field.setMaxLength(Math.max(65535,text.length()));
                         field.setValue(text);

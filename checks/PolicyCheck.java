@@ -7,6 +7,15 @@ import static dev.balanced.Policy.*;
 /** Exercise Policy from each compiled mod JAR in isolation, without booting the game. */
 public class PolicyCheck {
     public static void main(String[] args) {
+        java.util.Set<String> ids = new java.util.HashSet<>(Arrays.asList("*:soulbound","*:soul_bound","custom:bind"));
+        assert Soulbound.matches(ids,"tombstone:soulbound");
+        assert Soulbound.matches(ids,"soulbound:soulbound");
+        assert Soulbound.matches(ids,"example:soul_bound");
+        assert Soulbound.matches(ids,"custom:bind");
+        assert !Soulbound.matches(ids,"other:bind");
+        assert !Soulbound.matches(ids,"minecraft:soul_speed");
+        assert !Soulbound.matches(ids,"example:soulbound_sword");
+        assert !Soulbound.matches(java.util.Collections.emptySet(),"tombstone:soulbound");
         assert DurabilityTax.damage(250,0,2,2)==5;
         assert DurabilityTax.damage(250,249,100,2)==249;
         assert DurabilityTax.damage(250,10,100,2)==248;

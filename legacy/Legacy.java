@@ -11,6 +11,7 @@ public final class Legacy {
     public String mode,xp,pack;
     public int percent,extra,wear,wearCoverage,wearFloor;
     public boolean pvp,vanishing,hotbar,worn,hand;
+    public Set<String> soulbound;
     private Set<String> keep,whitelist,drop,tools,armor,packs;
     private Legacy() {
         try {
@@ -33,6 +34,7 @@ public final class Legacy {
             wearFloor = flag("protectFromBreaking") ? floor : 0;
             pvp=flag("vanillaPvp");vanishing=flag("respectVanishing");hotbar=flag("keepHotbar");
             hand=flag("keepOffhand");worn=flag("keepWornArmor");
+            soulbound=list("soulboundEnchantments");
             whitelist=list("itemWhitelist");
             keep=list("alwaysKeep");drop=list("alwaysDrop");tools=list("toolItems");
             armor=list("armorItems");packs=list("backpackItems");

@@ -23,6 +23,7 @@ def port(f, patch):
         s = s.replace('CompoundTag tag, CallbackInfo ci) {\n        if','net.minecraft.world.level.storage.ValueOutput tag, CallbackInfo ci) {\n        if').replace('CompoundTag tag,','net.minecraft.world.level.storage.ValueInput tag,')
         s = re.sub(r'0x([a-f0-9]{6})\b',r'0xff\1',s)
     if patch >= 11:
+        s = s.replace('key.location()', 'key.identifier()')
         s = s.replace('world.level.GameRules','world.level.gamerules.GameRules').replace('getBoolean(GameRules.RULE_KEEPINVENTORY)','get(GameRules.KEEP_INVENTORY)').replace('getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_KEEPINVENTORY)','get(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY)')
         s = s.replace('s.hasPermission(2)','s.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)')
     return s

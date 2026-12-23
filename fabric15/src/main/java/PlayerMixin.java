@@ -37,6 +37,15 @@ public abstract class PlayerMixin {
         for (int i=0; i<size; i++) {
             ItemStack s = inv.getItem(i);
             if (s.isEmpty() || rules.vanishing && net.minecraft.world.item.enchantment.EnchantmentHelper.hasVanishingCurse(s)) continue;
+            if (!rules.soulbound.isEmpty() && s.isEnchanted()) {
+                net.minecraft.nbt.ListTag tags=s.getEnchantmentTags();
+                boolean delegated=false;
+                for(int j=0;j<tags.size();j++) {
+                    net.minecraft.nbt.CompoundTag tag=tags.getCompound(j);
+                    if(tag.getInt("lvl")>0 && Soulbound.matches(rules.soulbound,tag.getString("id"))) { delegated=true; break; }
+                }
+                if(delegated)continue;
+            }
             net.minecraft.world.item.Item item=s.getItem();
             String id=net.minecraft.core.Registry.ITEM.getKey(item).toString();
             boolean armor = item instanceof net.minecraft.world.item.ArmorItem || item instanceof net.minecraft.world.item.ElytraItem;

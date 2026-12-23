@@ -200,4 +200,28 @@ class DeathTest {
             assertEquals(scenario==0?2:scenario==1?3:0,taxed);
         }
     }
+
+    @Test void delegateOnlyAppliedEnchantments(@TempDir Path dir) throws Exception {
+        Properties config=Rules.defaults();
+        config.setProperty("mode","ALL");
+        config.setProperty("extraKeepPercent","100");
+        config.setProperty("wearPercent","100");
+        config.setProperty("soulboundEnchantments","*:soulbound,minecraft:unbreaking");
+        // The 1.21 test holder has a registry key only. Avoid resolving the unrelated curse effect.
+        config.setProperty("respectVanishing","false");
+        var file=dir.resolve("test.properties");
+        var rules=Rules.save(file,config);
+        ItemStack gear=new ItemStack(Items.IRON_PICKAXE);
+        assertEquals(1,rules.decision(gear,0));
+        assertFalse(rules.delegated(new ItemStack(Items.ENCHANTED_BOOK)));
+        applyUnbreaking(gear);
+        assertTrue(rules.delegated(gear));
+        assertEquals(-1,rules.decision(gear,0));
+        assertEquals(-1,rules.decision(gear,-1));
+        config.setProperty("soulboundEnchantments","");
+        assertEquals(1,Rules.save(file,config).decision(gear,0));
+    }
+    private static void applyUnbreaking(ItemStack gear) {
+        gear.enchant(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING,1);
+    }
 }

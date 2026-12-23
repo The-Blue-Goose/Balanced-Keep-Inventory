@@ -18,7 +18,7 @@ def build(v):
  classes=target/'classes'
  shutil.rmtree(target,ignore_errors=True)
  classes.mkdir(parents=True)
- jar=target/('BalancedKeepInventory-Fabric-'+v+'-0.2.3.jar')
+ jar=target/('BalancedKeepInventory-Fabric-'+v+'-0.2.4.jar')
  meta=json.load(open(download('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json',cache/'metamc')))
  data=json.load(open(download(next(x['url'] for x in meta['versions'] if x['id']==v),cache/(v+'.json'))))
  cp=[download(data['downloads']['client']['url'],cache/(v+'.jar'))]
@@ -31,7 +31,7 @@ def build(v):
  with ThreadPoolExecutor(6) as pool: cp+=list(pool.map(lambda url:download(url,cache/url.split('/')[-1]),urls))
  latest=v.startswith('26.4')
  for f in [*P('common').glob('*.java'),P('mc21/Version.java'),P('mc21/Panel.java'),P('fabric21/src/main/java/Menu.java')]:
-  s=f.read_text()
+  s=f.read_text().replace('key.location()', 'key.identifier()')
   s=s.replace('world.level.GameRules','world.level.gamerules.GameRules').replace('getBoolean(GameRules.RULE_KEEPINVENTORY)','get(GameRules.KEEP_INVENTORY)').replace('getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_KEEPINVENTORY)','get(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY)')
   s=s.replace('player.getServer()','player.level().getServer()').replace('stack.getTags()','stack.typeHolder().tags()')
   if f.name=='Rules.java':

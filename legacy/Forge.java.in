@@ -5,6 +5,7 @@ import net.minecraft.item.*;
 import net.minecraft.entity.item.$DROP;
 import net.minecraft.entity.player.$PLAYER;
 import net.minecraft.nbt.$NBT;
+import net.minecraft.nbt.$LIST;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.*;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -29,6 +30,18 @@ public final class Balanced {
         try { return ($NBT)player.getClass().getMethod("$DATA").invoke(player); }
         catch (ReflectiveOperationException e) { System.err.println("[BalancedKeep] "+e); return null; }
     }
+    private static boolean delegated(ItemStack s) {
+        if(rules.soulbound.isEmpty() || !s.func_77948_v())return false;
+        $LIST tags=s.func_77986_q();
+        if(tags==null)return false;
+        for(int i=0;i<tags.$LENGTH;i++){
+            $NBT tag=tags.func_150305_b(i);
+            if(tag.func_74765_d("lvl")<=0)continue;
+            $ENCHANTMENT
+            if(Soulbound.matches(rules.soulbound,id))return true;
+        }
+        return false;
+    }
     private static boolean active($PLAYER p) {
         return rules.enabled && !p.field_70170_p.field_72995_K && !$GAMERULE;
     }
@@ -46,7 +59,7 @@ public final class Balanced {
         int limit=Math.min(41,p.field_71071_by.func_70302_i_());
         for(int i=0;i<limit;i++) {
             ItemStack s=p.field_71071_by.func_70301_a(i);
-            if(empty(s) || ($VANISH))continue;
+            if(empty(s) || delegated(s) || ($VANISH))continue;
             Item item=s.func_77973_b();
             String id=String.valueOf($ID);
             int decision=rules.decision(id,s.func_77984_f(),$TOOL,$ARMOR,i);
@@ -78,7 +91,7 @@ public final class Balanced {
         Iterator<$DROP> it=event.$DROPS.iterator();
         while(it.hasNext()) {
             ItemStack stack=it.next().func_92059_d();
-            if(empty(stack))continue;
+            if(empty(stack) || delegated(stack))continue;
             int slot=-1;
             for(int i=0;i<plan.original.length;i++) {
                 if(plan.original[i]==stack){slot=i;break;}

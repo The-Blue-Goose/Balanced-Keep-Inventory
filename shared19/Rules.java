@@ -40,6 +40,8 @@ public final class Rules {
         keepOffhand=false
         keepWornArmor=false
         respectVanishing=true
+        # Applied enchantments handled by their owning mod. Blank disables delegation.
+        soulboundEnchantments=*:soulbound,*:soul_bound
         # Percent of maximum durability lost on retained damageable inventory items.
         wearPercent=0
         # Share of retained damageable items selected for the tax
@@ -60,7 +62,7 @@ public final class Rules {
     public final XP xp;
     public final int percent, wear, wearCoverage, wearFloor;
     final boolean enabled, accessories, hotbar, offhand, worn, vanishing, pvp;
-    final Set<String> keep, whitelist, drop, tools, armor;
+    final Set<String> soulbound, keep, whitelist, drop, tools, armor;
 
     static Path path(MinecraftServer server) throws IOException {
         Path template = Path.of("config","balancedkeep.properties");
@@ -116,6 +118,7 @@ public final class Rules {
         enabled = flag("enabled"); accessories = flag("keepAccessories");
         hotbar = flag("keepHotbar"); offhand = flag("keepOffhand");
         worn = flag("keepWornArmor"); vanishing = flag("respectVanishing"); pvp = flag("vanillaPvp");
+        soulbound = entries("soulboundEnchantments");
         whitelist = entries("itemWhitelist");
         keep = entries("alwaysKeep"); drop = entries("alwaysDrop");
         tools = entries("toolItems"); armor = entries("armorItems");
@@ -175,12 +178,15 @@ public final class Rules {
         return backpackRule != Backpack.NONE && (packName(Registry.ITEM.getKey(s.getItem()).getPath())
             || matches(backpacks,s));
     }
+    boolean delegated(ItemStack stack) {
+        return !soulbound.isEmpty() && Version.soulbound(stack,soulbound);
+    }
     boolean forcedDrop(ItemStack s) {
         return matches(drop,s) || (backpackRule == Backpack.DROP && backpack(s));
     }
     // -1 excludes the stack from percentage retention, 0 is eligible, 1 keeps it.
     public int decision(ItemStack stack, int slot) {
-        if (stack.isEmpty() || (vanishing && Version.vanishes(stack)) || forcedDrop(stack)) return -1;
+        if (stack.isEmpty() || delegated(stack) || (vanishing && Version.vanishes(stack)) || forcedDrop(stack)) return -1;
         if (backpackRule == Backpack.KEEP && backpack(stack)) return 1;
         if (matches(keep,stack) || matches(whitelist,stack) || (slot < 0 && accessories) || (slot >= 0 && slot < 9 && hotbar)
                 || (slot == 40 && offhand) || (slot >= 36 && slot <= 39 && worn)) return 1;

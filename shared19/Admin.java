@@ -15,6 +15,7 @@ import static net.minecraft.commands.Commands.*;
 public class Admin {
     private static List<String> options(String key) {
         return switch(key) {
+            case "soulboundEnchantments" -> List.of("*:soulbound,*:soul_bound","-");
             case "mode" -> Arrays.stream(Policy.Mode.values()).map(Enum::name).toList();
             case "experience" -> Arrays.stream(Policy.XP.values()).map(Enum::name).toList();
             case "backpackRule" -> List.of("NONE","KEEP","DROP");

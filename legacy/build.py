@@ -28,13 +28,13 @@ def build(v):
  init='''@Mod.EventHandler public void init(%s.common.event.FMLInitializationEvent event) {
         MinecraftForge.EVENT_BUS.register(this);
     }'''%fml
- mod='@Mod(modid="balancedkeep",name="Balanced Keep Inventory",version="0.2.3",acceptableRemoteVersions="*")'
+ mod='@Mod(modid="balancedkeep",name="Balanced Keep Inventory",version="0.2.4",acceptableRemoteVersions="*")'
  if modern:
   mod='@Mod("balancedkeep")';init='public Balanced() { MinecraftForge.EVENT_BUS.register(this); }'
   (classes/'META-INF').mkdir()
   (classes/'META-INF/mods.toml').write_text(P('neo20/src/main/resources/META-INF/mods.toml').read_text().replace('1.20.1',v).replace('[47,','[31,'))
  else:
-  (classes/'mcmod.info').write_text(json.dumps([dict(modid='balancedkeep',name='Balanced Keep Inventory',version='0.2.3',mcversion=v)]))
+  (classes/'mcmod.info').write_text(json.dumps([dict(modid='balancedkeep',name='Balanced Keep Inventory',version='0.2.4',mcversion=v)]))
  tool=['Tool','Sword','Bow','Shears','FishingRod','FlintAndSteel']+([] if old else ['Shield'])+(['Crossbow','Trident'] if modern else [])
  def types(names):return ' || '.join('item instanceof '+(i+'Item' if modern else 'Item'+i) for i in names)
  keys=dict(DROP='ItemEntity' if modern else 'EntityItem',PLAYER='PlayerEntity' if modern else 'EntityPlayer',
@@ -48,6 +48,18 @@ def build(v):
  DROPS='drops' if old else 'getDrops()',DEATH='wasDeath' if old else 'isWasDeath()',OLD='original' if old else 'getOriginal()',
  NEW='entityPlayer' if old else 'getPlayer()' if modern else 'getEntityPlayer()',READ='ItemStack.func_77949_a(entry)' if old else 'ItemStack.func_199557_a(entry)' if modern else 'new ItemStack(entry)',
  DAMAGE='func_196085_b' if modern else 'func_77964_b',XP='func_195068_e' if modern else 'func_71023_q')
+ keys.update(LIST='ListNBT' if modern else 'NBTTagList',LENGTH='size()' if modern else 'func_74745_c()')
+ keys['ENCHANTMENT']='String id=tag.func_74779_i("id");'
+ if old:
+  keys['ENCHANTMENT']='''int index=tag.func_74765_d("id");
+            net.minecraft.enchantment.Enchantment[] all=net.minecraft.enchantment.Enchantment.field_77331_b;
+            if(index<0 || index>=all.length || all[index]==null)continue;
+            String name=all[index].func_77320_a().toLowerCase(Locale.ROOT);
+            String id="legacy:"+name.substring(Math.max(name.lastIndexOf('.'),name.lastIndexOf(':'))+1);'''
+ elif not modern:
+  keys['ENCHANTMENT']='''net.minecraft.enchantment.Enchantment ench=net.minecraft.enchantment.Enchantment.func_185262_c(tag.func_74765_d("id"));
+            if(ench==null)continue;
+            String id=String.valueOf(net.minecraft.enchantment.Enchantment.field_185264_b.func_177774_c(ench));'''
  s=P('legacy/Forge.java.in').read_text()
  for key in sorted(keys,key=len,reverse=True):s=s.replace('$'+key,keys[key])
  (out/'Balanced.java').write_text(s)
@@ -55,8 +67,8 @@ def build(v):
  if old:policy=policy.replace('return l<17?l*(l+6d):l<32?2.5*l*l-40.5*l+360:4.5*l*l-162.5*l+2220;', 'return l<=16?17d*l:l<=31?1.5*l*l-29.5*l+360:3.5*l*l-151.5*l+2220;')
  (out/'Legacy.java').write_text(policy)
  shutil.copy('legacy/defaults.properties',classes/'balancedkeep-defaults.properties')
- sp.run(['javac','--release','8','-proc:none','-cp',os.pathsep.join(map(str,jars)),'-d',classes,out/'Balanced.java',out/'Legacy.java','common/DurabilityTax.java'],check=True)
- with zipfile.ZipFile(out/('BalancedKeepInventory-Forge-'+v+'-0.2.3.jar'),'w',zipfile.ZIP_DEFLATED) as z:
+ sp.run(['javac','--release','8','-proc:none','-cp',os.pathsep.join(map(str,jars)),'-d',classes,out/'Balanced.java',out/'Legacy.java','common/DurabilityTax.java','common/Soulbound.java'],check=True)
+ with zipfile.ZipFile(out/('BalancedKeepInventory-Forge-'+v+'-0.2.4.jar'),'w',zipfile.ZIP_DEFLATED) as z:
   for f in classes.rglob('*'):
    if f.is_file():z.write(f,f.relative_to(classes))
  print('Compiled',v)
