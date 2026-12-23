@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Balanced Keep Inventory — TheBlueGoose</title>
+<meta name="description" content="Choose what to keep on death in Minecraft Java Edition. Explore settings, check mod compatibility and download Balanced Keep Inventory for Fabric, Forge or NeoForge.">
+<meta name="theme-color" content="#15161e">
+<meta property="og:title" content="Balanced Keep Inventory — TheBlueGoose">
+<meta property="og:description" content="Keep your gear. Decide how much to leave behind. A configurable death system for Minecraft Java Edition.">
+<meta property="og:image" content="https://the-blue-goose.github.io/Balanced-Keep-Inventory/assets/goosecraft.webp">
+<link rel="icon" href="assets/goose.svg">
+<link rel="preload" as="font" crossorigin href="assets/jersey.woff2" type="font/woff2">
+<link rel="stylesheet" href="site.css">
+<script defer src="site.js"></script>
+</head>
+<body id="top">
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+<symbol id="bag" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M9 5V2h6v3M8 21v-8h8v8M8 9h8m-5 7h2"/></symbol>
+</defs></svg>
+<header><div class="wrap bar">
+<a class="brand" href="#top"><img src="assets/goose.svg" width="38" height="38" alt="">TheBlueGoose</a>
+<nav id="nav" aria-label="Main"><a href="#features">How it works</a><a href="#compatibility">Compatibility</a><a href="#faq">FAQ</a></nav>
+<a class="github" href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory"><img src="assets/github.svg" alt="" width="20" height="20">GitHub <svg><use href="#out"/></svg></a>
+<button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
+</div></header>
+<main>
+<section class="hero" aria-labelledby="title">
+<div class="wrap">
+<div class="intro">
+<div class="meta"><span>v0.2.4 BETA</span> Minecraft Java Edition</div>
+<h1 id="title">Balanced<br>Keep Inventory</h1>
+<p>Keep your gear. Recover your cargo. Choose which items and how much XP you keep when you die.</p>
+<div class="actions"><a class="primary download" href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#downloads"><svg><use href="#down"/></svg>Download mod</a><a class="secondary" href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#configuration-reference"><svg><use href="#settings"/></svg>Configuration</a></div>
+<div class="loaders">
+<span><svg viewBox="0 0 20 20" fill="none"><path fill="#c4b39d" d="m1 6 8-5 10 3-8 6v8L1 14z"/><path fill="#867663" d="m11 10 8-6v9l-8 5z"/><path stroke="#f8e5cc" d="m2 7 8 3m-8 0 8 3m-8 0 8 3"/></svg>Fabric</span>
+<span><svg viewBox="0 0 24 20"><path fill="#bac5d4" d="M0 2h10V0h14v7h-5v3h-3v4h3v2h2v3H5v-3h3v-2h2v-4H6V8H3V6H0z"/><path fill="#707b8d" d="M10 5h14v2h-5v3h-9zM5 16h16v3H5z"/></svg>Forge</span>
+<span><svg viewBox="0 0 22 20"><path fill="#fa843c" d="M1 0h4v3h3v2h6V3h3V0h4v13h-3v3h-4v3H8v-3H4v-3H1z"/><path fill="#ffe3c2" d="M1 10h5v3h3v2h4v-2h3v-3h5v3h-3v3h-4v3H8v-3H4v-3H1z"/><path fill="#201c21" d="M5 8h3v3H5zm9 0h3v3h-3zm-5 6h4v3H9z"/></svg>NeoForge</span>
+</div></div>
+<div class="credit"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></svg>GooseCraft</div>
+</div></section>
+<section id="features" class="wrap split">
+<div class="copy">
+<h2>How it works</h2>
+<p>By default, you keep damageable gear and the XP you could have recovered. At level 30, that’s 100 XP. Try the slider to see how much cargo comes home.</p>
+<ul><li><b>Protect your essentials.</b> Keep tools, armor, equipped accessories or specific items from your pack.</li>
+<li><b>Split the rest.</b> Keep half a stack of blocks and leave the other half where you died.</li>
+<li><b>Set a cost.</b> Adjust XP loss or add a durability tax with an optional safeguard against breakage.</li></ul>
+</div>
+<noscript><p><a href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#mod-compatibility">View the full compatibility list on GitHub ↗</a></p><style>.preview,.filters{display:none}</style></noscript>
+<div class="preview">
+<div class="panel-head"><svg><use href="#bag"/></svg>Inventory preview<button id="reset" title="Reset to defaults"><svg viewBox="0 0 24 24"><path d="M3 4v7h7M3 11a9 9 0 1 1 2 7"/></svg>Reset</button></div>
+<div class="inside">
+<div class="group"><div class="row"><b class="kept">Kept</b><span>+100 XP</span></div><div id="kept" class="slots"></div></div>
+<div class="group"><div class="row"><b class="lost">Dropped</b></div><div id="dropped" class="slots"></div></div>
+<div class="row"><label for="share">Extra items kept</label><output for="share" id="value">0%</output></div>
+<input id="share" type="range" min="0" max="100" value="0" step="25">
+<p id="explain" aria-live="polite"></p>
+</div></div>
+</section>
+<section id="compatibility"><div class="wrap">
+<h2>Mod compatibility</h2>
+<p>Check how your pack handles extra slots, graves and Soulbound gear. Select a mod to visit its project page.</p>
+<div class="filters" aria-label="Filter integrations" role="group"><button aria-pressed="true" data-group="all">All mods</button><button aria-pressed="false" data-group="slots">Extra slots</button><button aria-pressed="false" data-group="graves">Graves &amp; corpses</button><button aria-pressed="false" data-group="soul">Soulbound</button></div>
+<div id="mods"></div>
+<small>In-game checks used a simulated player on NeoForge 1.21.1. Test your combination in a backup world. <a href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#mod-compatibility">See test details ↗</a></small>
+</div></section>
+<section id="faq" class="wrap split"><h2>FAQ</h2><div>
+<details><summary>How do I install it?</summary><p>Back up your world and close Minecraft. <a class="download" href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#downloads">Choose one JAR</a> for your exact loader and game version. Put it in the <code>mods</code> folder. For multiplayer, install the matching build on the server and clients.</p></details>
+<details><summary>Should I enable vanilla Keep Inventory?</summary><p>Leave it off. The mod is enabled by default. Turning the vanilla rule on keeps everything and bypasses the mod’s death penalties.</p></details>
+<details><summary>Do I need a configuration library?</summary><p>No. On modern Fabric, use Mod Menu to open the built-in editor. On Forge and NeoForge, use Mods → Balanced Keep Inventory → Config. Legacy versions use <code>config/balancedkeep.properties</code>. <a href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#configuration-and-presets">Browse presets ↗</a></p></details>
+<details><summary>What happens to Soulbound items?</summary><p>The enchantment mod handles their return and any durability cost. Balanced Keep Inventory skips its own tax and item rules for matching enchantments. If a pack disables that effect, adjust Soulbound IDs under Gear. <a href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#soulbound-compatibility">Read the guide ↗</a></p></details>
+<details><summary>Can I request another version or report a conflict?</summary><p>Yes. <a href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/issues">Open a GitHub issue</a> with your Minecraft, loader and mod versions. Include steps to reproduce the problem. Requests for new ports are welcome, though support isn’t guaranteed.</p></details>
+</div></section></main>
+<footer><div class="wrap bar"><a class="brand" href="#top"><img src="assets/goose.svg" width="32" height="32" alt="">TheBlueGoose</a><small>Unofficial Minecraft mod. Not affiliated with Mojang or Microsoft.</small><a href="#top">Back to top ↑</a></div></footer>
+<dialog id="chooser" aria-labelledby="choose"><form method="dialog"><button aria-label="Close">×</button></form>
+<h2 id="choose">Download mod</h2><p>Balanced Keep Inventory · v0.2.4 Beta</p>
+<label for="loader">Mod loader</label><select id="loader"><option>Fabric</option><option>Forge</option><option>NeoForge</option></select>
+<label for="game">Minecraft version</label><select id="game"></select>
+<p id="runtime"></p><a class="primary" id="jar"><svg><use href="#down"/></svg>Download JAR</a>
+<a class="release" href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.4">All files on GitHub ↗</a></dialog>
+</body></html>
