@@ -1,5 +1,9 @@
 # Release notes
 
+## [0.2.9 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.9)
+
+**Use 0.2.9 for Forge 1.15.2 servers.** Deferred client screen loading so the config factory can be constructed without Minecraft client classes. Added a regression check with full JVM verification. The settings and item rules are unchanged from 0.2.8.
+
 ## [0.2.8 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.8)
 
 **The legacy builds now have in-game settings.** On Forge 1.7.10, 1.12.2 and 1.15.2, open **Mods → Balanced Keep Inventory → Config**. On Fabric 1.15.2, use optional [Mod Menu 1.10.7](https://modrinth.com/mod/modmenu/version/3umfHb6R) with its Fabric API requirements. The existing properties file works independently on every loader.

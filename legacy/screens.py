@@ -57,7 +57,14 @@ import java.util.function.*;
 
 public final class ConfigFactory implements Supplier<BiFunction<Minecraft, Screen, Screen>> {
     public BiFunction<Minecraft, Screen, Screen> get() {
-        return (client,parent)->new LegacyScreen(parent);
+        return Client.create();
+    }
+    // The dedicated server verifies ConfigFactory when registering the supplier.
+    // Keep the lambda's Screen signature inside a class only the client loads.
+    private static final class Client {
+        static BiFunction<Minecraft, Screen, Screen> create() {
+            return (client,parent)->new LegacyScreen(parent);
+        }
     }
 }"""
     else:

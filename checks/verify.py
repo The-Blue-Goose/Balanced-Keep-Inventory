@@ -10,7 +10,7 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.2.8'
+VERSION = '0.2.9'
 TARGETS = {
     '1.7.10':  {'Forge': 'build'},
     '1.12.2':  {'Forge': 'build'},
@@ -71,8 +71,8 @@ def check(jar, loader, version, java, tmp):
     compiler = str(Path(os.environ['JAVA25_HOME'])/'bin/javac') if 'JAVA25_HOME' in os.environ else 'javac'
     subprocess.run([compiler,'-proc:none','-Xlint:-options','--release','8' if legacy else '17',
                     '-cp',str(jar),'-d',tmp,str(ROOT/'checks/SharedCheck.java'),str(ROOT/source)],check=True,cwd=tmp)
-    subprocess.run([runtime,'-ea','-cp',os.pathsep.join([tmp,str(jar)]),
-                    'dev.balanced.'+Path(source).stem],check=True,cwd=tmp)
+    subprocess.run([runtime,'-ea','-Xverify:all','-cp',os.pathsep.join([tmp,str(jar)]),
+                    'dev.balanced.'+Path(source).stem,loader+'-'+version],check=True,cwd=tmp)
 
 
 def main():

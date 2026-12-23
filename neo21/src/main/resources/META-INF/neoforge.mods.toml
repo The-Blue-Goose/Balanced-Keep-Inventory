@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="balancedkeep"
-version="0.2.8"
+version="0.2.9"
 displayName="Balanced Keep Inventory"
 description="Per-world inventory and XP retention."
 [[dependencies.balancedkeep]]

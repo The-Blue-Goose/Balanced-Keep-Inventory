@@ -5,6 +5,11 @@ import java.util.Arrays;
 /** Run with -ea in a scratch directory against any Java 8 edition. */
 public final class LegacyCheck {
     public static void main(String[] args) throws Exception {
+        if(args.length>0 && args[0].equals("Forge-1.15.2")) {
+            // The server constructs this supplier before the client menu is requested.
+            Object factory=Class.forName("dev.balanced.ConfigFactory").getConstructor().newInstance();
+            assert factory instanceof java.util.function.Supplier;
+        }
         LegacyEditor editor=new LegacyEditor(true);
         java.util.Set<String> keys=new java.util.HashSet<>();
         for(LegacyEditor.Row[] page:LegacyEditor.PAGES)
