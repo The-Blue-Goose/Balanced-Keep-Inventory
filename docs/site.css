@@ -131,3 +131,8 @@ h1{font-size:14.4vw;margin:21px 0 18px}.intro p{font-size:17px}
 }
 @media(max-width:370px){.actions svg{display:none}.actions a{font-size:13px;padding-inline:6px}.bar{gap:8px}.brand{font-size:22px}.loaders{gap:12px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
+
+.mod>div{min-width:0;overflow-wrap:anywhere}
+.mod svg{flex-shrink:0}
+.tag.reviewed{color:var(--gold)}
+.tag.unsupported{color:#ffb3a9}

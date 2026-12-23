@@ -55,25 +55,34 @@ const integrations = [
  ['slots','Accessories','accessories','Adapter','Optional slot support. Verify in your pack.'],
  ['slots','The Aether','aether','Conditional','Standard inventory or supported slot APIs only.'],
  ['slots','Baubles','baubles','Limited','No direct support for legacy Baubles slots.'],
- ['graves','Corpse','corpse','Tested','Remaining loot and Soulbound gear · 1.1.13'],
+ ['graves bags soul','Corpse','corpse','Tested','Bag refill and Soulbound · 1.1.13. Ensorcellation · 1.0.23 on Forge 1.20.1.'],
  ['graves soul','Corail Tombstone','corail-tombstone','Tested','Soulbound only · 9.5.6'],
  ['graves soul','You’re in Grave Danger','yigd','Tested','Soulbound only · 2.0.13'],
  ['graves','GraveStone Mod','gravestone-mod','Untested','Check recovery in a test world.'],
  ['graves','Gravestones','gravestones','Untested','Check recovery in a test world.'],
- ['bags','Sophisticated Backpacks','sophisticated-backpacks','Tested','Cargo split and Corpse refill · 3.25.28'],
- ['bags','Traveler’s Backpack','travelersbackpack','Tested','Main storage in inventory · 10.1.33'],
+ ['bags','Vanilla bundles','https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#keep-the-backpack-and-risk-the-contents','Tested','Split contents and refill from Corpse · NeoForge 1.21.1'],
+ ['bags','Sophisticated Backpacks','sophisticated-backpacks','Tested','Main storage and Corpse refill · 3.25.28.1537'],
+ ['bags','Traveler’s Backpack','travelersbackpack','Tested','Cargo split and Corpse refill in a regular inventory slot · 10.1.33'],
  ['bags','Useful Backpacks','useful-backpacks','Tested','Cargo split and Corpse refill · 3.0.2.129'],
- ['bags','Inmis','inmis','Adapter','Component storage · Fabric 1.21.1'],
- ['soul','Ensorcellation','ensorcellation','Tested','Level loss, permanence and Corpse · Forge 1.20.1'],
- ['soul','CoFH Core / Thermal Foundation','cofh-core','Conditional','Native level loss · Forge 1.12.2'],
- ['soul','Ender IO','enderio','Conditional','Legacy Soulbound matching · 1.7.10 and 1.12.2'],
- ['soul','SF’s SoulBound','sfs-soulbound','Tested','Enchanted gear · 1.0.0'],
- ['soul','Soul Bound Enchantment','soulbound-enchantment','Tested','With and without Corpse · 1.0.1']
+ ['bags','Inmis','inmis','Adapter','Fabric 1.21.1 storage adapter. Verify recovery in your pack.'],
+ ['bags','Beans Backpacks (Legacy)','beans-backpacks','Limited','Whole bags only · Forge 1.20.1. No cargo split or refill.'],
+ ['bags','Sophisticated Core','sophisticated-core','Library','Used by Sophisticated Backpacks · 1.4.5.1499'],
+ ['bags','U Team Core','u-team-core','Library','Used by Useful Backpacks · 5.6.2.384'],
+ ['soul','Ensorcellation','ensorcellation','Tested','Level loss, permanence and Corpse · Forge 1.20.1. Also reviewed the 1.19.2 handler.'],
+ ['soul','CoFH Core','cofh-core','Reviewed','Supplies Soulbound and rolls for level loss in 1.12.2 packs.'],
+ ['soul','Thermal Foundation','thermal-foundation','Conditional','Forge 1.12.2 packs use CoFH Core’s Soulbound enchantment.'],
+ ['soul','Ender IO','enderio','Reviewed','Legacy enchantment matching · Forge 1.7.10 and 1.12.2'],
+ ['soul','SF’s SoulBound','sfs-soulbound','Tested','One enchanted tool returned without extra wear · 1.0.0'],
+ ['soul','Soul Bound Enchantment · iMoonDay','soulbound-enchantment','Tested','Soulbound Enchantment on Modrinth · 1.0.1. Tested with and without Corpse.'],
+ ['soul','Soulbound · Up','soulbound','Reviewed','Fabric 1.20.1 · soulbound:soulbound. The mod controls return and level loss.'],
+ ['soul','Soulbound Enchantment · awildhooman','awildhooman-soulbound-enchantment','Reviewed','Fabric 1.21.1 · soulbound:soulbound'],
+ ['soul','Soulbound Enchantment · lullaby','ly-soulbound-enchantment','Reviewed','Fabric 1.21.1 · soulbound_enchantment:soulbound'],
+ ['soul','Enchantment Solution','https://www.spigotmc.org/resources/enchantment-solution.59556/','Unsupported','Spigot plugin. BKI cannot read plugin-only enchantments.']
 ]
 for (const [groups,title,slug,status,note] of integrations) {
   const a=document.createElement('a')
   a.className='mod'
-  a.href=['baubles','ensorcellation','sfs-soulbound','enderio'].includes(slug)?'https://www.curseforge.com/minecraft/mc-mods/'+slug:'https://modrinth.com/mod/'+slug
+  a.href=slug.startsWith('https://')?slug:['baubles','ensorcellation','sfs-soulbound','enderio'].includes(slug)?'https://www.curseforge.com/minecraft/mc-mods/'+slug:'https://modrinth.com/mod/'+slug
   a.dataset.groups=groups
   a.innerHTML='<div><b>'+title+' <svg><use href="#out"/></svg></b><small>'+note+'</small></div><span class="tag '+status.toLowerCase()+'">'+status+'</span>'
   $('mods').append(a)
