@@ -17,9 +17,10 @@ def port(f, patch):
     if patch < 6:
         s = s.replace('.level().getGameRules()', '.serverLevel().getGameRules()')
     if patch >= 5:
+        s = s.replace('.getString(key)', '.getStringOr(key,"")')
         s = re.sub(r'tag.get(Int|Long)\(("Balanced\w+")\)',r'tag.get\1Or(\2,0)',s)
     if patch >= 6:
-        s = s.replace('player.getServer()', 'player.level().getServer()')
+        s = s.replace('p.getServer()', 'p.level().getServer()').replace('player.getServer()', 'player.level().getServer()')
         s = s.replace('CompoundTag tag, CallbackInfo ci) {\n        if','net.minecraft.world.level.storage.ValueOutput tag, CallbackInfo ci) {\n        if').replace('CompoundTag tag,','net.minecraft.world.level.storage.ValueInput tag,')
         s = re.sub(r'0x([a-f0-9]{6})\b',r'0xff\1',s)
     if patch >= 11:

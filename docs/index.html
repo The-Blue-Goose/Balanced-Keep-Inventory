@@ -31,7 +31,7 @@
 <section class="hero" aria-labelledby="title">
 <div class="wrap">
 <div class="intro">
-<div class="meta"><span>v0.2.4 BETA</span> Minecraft Java Edition</div>
+<div class="meta"><span>v0.2.5 BETA</span> Minecraft Java Edition</div>
 <h1 id="title">Balanced<br>Keep Inventory</h1>
 <p>Keep your gear. Recover your cargo. Choose which items and how much XP you keep when you die.</p>
 <div class="actions"><a class="primary download" href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#downloads"><svg><use href="#down"/></svg>Download mod</a><a class="secondary" href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#configuration-reference"><svg><use href="#settings"/></svg>Configuration</a></div>
@@ -63,23 +63,24 @@
 </section>
 <section id="compatibility"><div class="wrap">
 <h2>Mod compatibility</h2>
-<p>Check how your pack handles extra slots, graves and Soulbound gear. Select a mod to visit its project page.</p>
-<div class="filters" aria-label="Filter integrations" role="group"><button aria-pressed="true" data-group="all">All mods</button><button aria-pressed="false" data-group="slots">Extra slots</button><button aria-pressed="false" data-group="graves">Graves &amp; corpses</button><button aria-pressed="false" data-group="soul">Soulbound</button></div>
+<p>Check how your pack handles extra slots, backpacks, graves and Soulbound gear. Select a mod to visit its project page.</p>
+<div class="filters" aria-label="Filter integrations" role="group"><button aria-pressed="true" data-group="all">All mods</button><button aria-pressed="false" data-group="slots">Extra slots</button><button aria-pressed="false" data-group="graves">Graves &amp; corpses</button><button aria-pressed="false" data-group="bags">Bags</button><button aria-pressed="false" data-group="soul">Soulbound</button></div>
 <div id="mods"></div>
-<small>In-game checks used a simulated player on NeoForge 1.21.1. Test your combination in a backup world. <a href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#mod-compatibility">See test details ↗</a></small>
+<small>In-game checks used a simulated player on NeoForge 1.21.1 and Forge 1.20.1. Test your combination in a backup world. <a href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#mod-compatibility">See test details ↗</a></small>
 </div></section>
 <section id="faq" class="wrap split"><h2>FAQ</h2><div>
 <details><summary>How do I install it?</summary><p>Back up your world and close Minecraft. <a class="download" href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#downloads">Choose one JAR</a> for your exact loader and game version. Put it in the <code>mods</code> folder. For multiplayer, install the matching build on the server and clients.</p></details>
 <details><summary>Should I enable vanilla Keep Inventory?</summary><p>Leave it off. The mod is enabled by default. Turning the vanilla rule on keeps everything and bypasses the mod’s death penalties.</p></details>
 <details><summary>Do I need a configuration library?</summary><p>No. On modern Fabric, use Mod Menu to open the built-in editor. On Forge and NeoForge, use Mods → Balanced Keep Inventory → Config. Legacy versions use <code>config/balancedkeep.properties</code>. <a href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#configuration-and-presets">Browse presets ↗</a></p></details>
-<details><summary>What happens to Soulbound items?</summary><p>The enchantment mod handles their return and any durability cost. Balanced Keep Inventory skips its own tax and item rules for matching enchantments. If a pack disables that effect, adjust Soulbound IDs under Gear. <a href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#soulbound-compatibility">Read the guide ↗</a></p></details>
+<details><summary>Can I keep my backpack and drop half its contents?</summary><p>Choose Keep under Slots → Backpacks and set Pack contents drop % to 50 under Bags. Bundles have a separate setting. Both default to zero. On supported modern builds, recovered items can go back into the same bag. <a href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#keep-the-backpack-and-risk-the-contents">See storage limits ↗</a></p></details>
+<details><summary>What happens to Soulbound items?</summary><p>The enchantment mod handles their return, level loss and any durability cost. Ensorcellation keeps its own chance roll and permanent setting. Balanced Keep Inventory skips its own tax and item rules for matching enchantments. If a pack disables that effect, adjust Soulbound IDs under Gear. <a href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#soulbound-compatibility">Read the guide ↗</a></p></details>
 <details><summary>Can I request another version or report a conflict?</summary><p>Yes. <a href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/issues">Open a GitHub issue</a> with your Minecraft, loader and mod versions. Include steps to reproduce the problem. Requests for new ports are welcome, though support isn’t guaranteed.</p></details>
 </div></section></main>
 <footer><div class="wrap bar"><a class="brand" href="#top"><img src="assets/goose.svg" width="32" height="32" alt="">TheBlueGoose</a><small>Unofficial Minecraft mod. Not affiliated with Mojang or Microsoft.</small><a href="#top">Back to top ↑</a></div></footer>
 <dialog id="chooser" aria-labelledby="choose"><form method="dialog"><button aria-label="Close">×</button></form>
-<h2 id="choose">Download mod</h2><p>Balanced Keep Inventory · v0.2.4 Beta</p>
+<h2 id="choose">Download mod</h2><p>Balanced Keep Inventory · v0.2.5 Beta</p>
 <label for="loader">Mod loader</label><select id="loader"><option>Fabric</option><option>Forge</option><option>NeoForge</option></select>
 <label for="game">Minecraft version</label><select id="game"></select>
 <p id="runtime"></p><a class="primary" id="jar"><svg><use href="#down"/></svg>Download JAR</a>
-<a class="release" href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.4">All files on GitHub ↗</a></dialog>
+<a class="release" href="https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.5">All files on GitHub ↗</a></dialog>
 </body></html>

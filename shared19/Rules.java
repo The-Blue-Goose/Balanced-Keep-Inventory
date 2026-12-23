@@ -28,6 +28,10 @@ public final class Rules {
         extraKeepPercent=0
         # NONE, KEEP, DROP
         backpackRule=NONE
+        bundleRule=NONE
+        backpackDropPercent=0
+        bundleDropPercent=0
+        refillBags=true
         backpackItems=#c:backpacks,#forge:backpacks,#travelersbackpack:custom_travelers_backpack,#usefulbackpacks:backpack
         keepAccessories=true
         # Preset protections and additive item whitelist. Comma-separated IDs, namespace:* or #tags
@@ -53,7 +57,9 @@ public final class Rules {
         vanillaPvp=false
         """;
     enum Backpack { NONE, KEEP, DROP }
-    final Backpack backpackRule;
+    final Backpack backpackRule, bundleRule;
+    final int backpackDrop, bundleDrop;
+    final boolean refillBags;
     final Set<String> backpacks;
     public final int extra;
     final Path file;
@@ -107,6 +113,10 @@ public final class Rules {
         props.putAll(values);
         extra = number("extraKeepPercent");
         backpackRule = Backpack.valueOf(value("backpackRule").toUpperCase(Locale.ROOT));
+        bundleRule = Backpack.valueOf(value("bundleRule").toUpperCase(Locale.ROOT));
+        backpackDrop = number("backpackDropPercent");
+        bundleDrop = number("bundleDropPercent");
+        refillBags = flag("refillBags");
         backpacks = entries("backpackItems");
         mode = Mode.valueOf(value("mode").toUpperCase(Locale.ROOT));
         xp = XP.valueOf(value("experience").toUpperCase(Locale.ROOT));
@@ -175,19 +185,30 @@ public final class Rules {
             || path.equals("rucksack") || path.endsWith("_rucksack");
     }
     boolean backpack(ItemStack s) {
-        return backpackRule != Backpack.NONE && (packName(Registry.ITEM.getKey(s.getItem()).getPath())
-            || matches(backpacks,s));
+        var id = Registry.ITEM.getKey(s.getItem());
+        return packName(id.getPath()) || matches(backpacks,s)
+            || id.getNamespace().equals("usefulbackpacks") && id.getPath().startsWith("backpack_")
+            || id.getNamespace().equals("travelersbackpack") && s.getItem().getClass().getSimpleName().contains("BackpackItem");
+    }
+    static boolean bundle(ItemStack s) {
+        return s.getItem() instanceof BundleItem;
+    }
+    public boolean portable(ItemStack s) {
+        return bundle(s) || backpack(s);
+    }
+    Backpack shell(ItemStack s) {
+        return bundle(s) ? bundleRule : backpackRule != Backpack.NONE && backpack(s) ? backpackRule : Backpack.NONE;
     }
     boolean delegated(ItemStack stack) {
         return !soulbound.isEmpty() && Version.soulbound(stack,soulbound);
     }
     boolean forcedDrop(ItemStack s) {
-        return matches(drop,s) || (backpackRule == Backpack.DROP && backpack(s));
+        return matches(drop,s) || shell(s) == Backpack.DROP;
     }
     // -1 excludes the stack from percentage retention, 0 is eligible, 1 keeps it.
     public int decision(ItemStack stack, int slot) {
         if (stack.isEmpty() || delegated(stack) || (vanishing && Version.vanishes(stack)) || forcedDrop(stack)) return -1;
-        if (backpackRule == Backpack.KEEP && backpack(stack)) return 1;
+        if (shell(stack) == Backpack.KEEP) return 1;
         if (matches(keep,stack) || matches(whitelist,stack) || (slot < 0 && accessories) || (slot >= 0 && slot < 9 && hotbar)
                 || (slot == 40 && offhand) || (slot >= 36 && slot <= 39 && worn)) return 1;
         if (mode == Mode.ALL) return 1;

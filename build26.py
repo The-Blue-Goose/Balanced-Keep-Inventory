@@ -18,7 +18,7 @@ def build(v):
  classes=target/'classes'
  shutil.rmtree(target,ignore_errors=True)
  classes.mkdir(parents=True)
- jar=target/('BalancedKeepInventory-Fabric-'+v+'-0.2.4.jar')
+ jar=target/('BalancedKeepInventory-Fabric-'+v+'-0.2.5.jar')
  meta=json.load(open(download('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json',cache/'metamc')))
  data=json.load(open(download(next(x['url'] for x in meta['versions'] if x['id']==v),cache/(v+'.json'))))
  cp=[download(data['downloads']['client']['url'],cache/(v+'.jar'))]
@@ -30,10 +30,13 @@ def build(v):
  '26.4':'https://cdn.modrinth.com/data/mOgUt4GM/versions/YGfRZrvk/modmenu-22.0.0-rc.3.jar'}[v[:4]]]
  with ThreadPoolExecutor(6) as pool: cp+=list(pool.map(lambda url:download(url,cache/url.split('/')[-1]),urls))
  latest=v.startswith('26.4')
- for f in [*P('common').glob('*.java'),P('mc21/Version.java'),P('mc21/Panel.java'),P('fabric21/src/main/java/Menu.java')]:
+ for f in [*P('common').glob('*.java'),P('mc21/Version.java'),P('mc21/BagStorage.java'),P('mc21/Panel.java'),P('fabric21/src/main/java/Menu.java')]:
   s=f.read_text().replace('key.location()', 'key.identifier()')
   s=s.replace('world.level.GameRules','world.level.gamerules.GameRules').replace('getBoolean(GameRules.RULE_KEEPINVENTORY)','get(GameRules.KEEP_INVENTORY)').replace('getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_KEEPINVENTORY)','get(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY)')
   s=s.replace('player.getServer()','player.level().getServer()').replace('stack.getTags()','stack.typeHolder().tags()')
+  s=s.replace('.getString(key)', '.getStringOr(key,"")').replace('p.getServer()', 'p.level().getServer()')
+  if latest or v=='26.3':
+   s=s.replace('itemCopyStream()', 'itemCopies()').replace('new BundleContents.Mutable(BundleContents.EMPTY)','BundleContents.EMPTY.asMutable()')
   if f.name=='Rules.java':
    s=s[:s.index('        boolean isArmor')] + '''        var equipment = stack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
         boolean isArmor = (equipment != null && equipment.slot().isArmor()) || matches(armor,stack);

@@ -128,7 +128,8 @@ public final class Balanced {
             ItemStack s=$READ;
             if(empty(s))continue;
             kept[slot]=s;
-            if(rules.wear>0 && s.func_77984_f()) eligible|=1L<<slot;
+            Item item=s.func_77973_b();
+            if(rules.wear>0 && s.func_77984_f() && !rules.portable(String.valueOf($ID))) eligible|=1L<<slot;
         }
         long selected=DurabilityTax.select(eligible,rules.wearCoverage,java.util.concurrent.ThreadLocalRandom.current());
         for(int slot=0;slot<kept.length;slot++){

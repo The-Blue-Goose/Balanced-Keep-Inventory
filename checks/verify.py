@@ -10,7 +10,7 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.2.4'
+VERSION = '0.2.5'
 TARGETS = {
     '1.7.10':  {'Forge': 'build'},
     '1.12.2':  {'Forge': 'build'},
@@ -28,6 +28,10 @@ def check(jar, loader, version, java, tmp):
     legacy = java == 8
     with zipfile.ZipFile(jar) as z:
         files = z.namelist()
+        assert not any(n.endswith('/Probe.class') for n in files)
+        if not legacy:
+            for name in ['Bags','BagStorage','PackAdapters']:
+                assert 'dev/balanced/'+name+'.class' in files
         assert z.testzip() is None
         assert all(not n.startswith('net/minecraft/') for n in files)
         classes = [n for n in files if n.endswith('.class')]

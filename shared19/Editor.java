@@ -12,7 +12,7 @@ public final class Editor extends Panel {
     private record Row(String key,String name,String help,String... options) {}
     private static Row flag(String k,String n,String help) { return new Row(k,n,help,"true","false"); }
     private static final String IDS = "Comma-separated item IDs, namespace:* or #tags. Use Pick to browse items.";
-    private static final String[] TABS = {"Death","Slots","Gear","Items","Tax"};
+    private static final String[] TABS = {"Death","Slots","Gear","Items","Tax","Bags"};
     private static final Row[][] PAGES = {
         {
             flag("enabled","Enabled","Leave the vanilla keepInventory gamerule off for these rules to apply."),
@@ -46,6 +46,11 @@ public final class Editor extends Panel {
             new Row("wearCoveragePercent","Items taxed %","Random share of retained damageable items to tax. 50 selects half."),
             flag("protectFromBreaking","Protect from breaking","Off allows the tax to destroy gear. On respects the remaining uses below."),
             new Row("minimumDurability","Minimum durability","Minimum remaining uses, at least 1. Gear below this limit stays unchanged.")
+        },{
+            new Row("bundleRule","Bundles","None follows ordinary rules. Keep or Drop overrides them.","NONE","KEEP","DROP"),
+            new Row("backpackDropPercent","Pack contents drop %","Kept packs in supported slots. Zero preserves all cargo. Set Backpacks under Slots."),
+            new Row("bundleDropPercent","Bundle contents drop %","Kept bundles only. Zero preserves everything inside."),
+            flag("refillBags","Refill on recovery","Route recovered cargo into its original bag if it fits. Works with pickups and graves.")
         }
     };
     private final Map<String,AbstractWidget> taxControls = new HashMap<>();
@@ -60,7 +65,11 @@ public final class Editor extends Panel {
         String mode=p.getProperty("mode").trim().toUpperCase(Locale.ROOT);
         return switch (key) {
             case "percent" -> p.getProperty("experience").trim().equalsIgnoreCase("CUSTOM");
-            case "backpackItems" -> !p.getProperty("backpackRule").trim().equalsIgnoreCase("NONE");
+            case "backpackDropPercent" -> !p.getProperty("backpackRule").equalsIgnoreCase("DROP");
+            case "bundleDropPercent" -> !p.getProperty("bundleRule").equalsIgnoreCase("DROP");
+            case "refillBags" -> visible(p,"backpackDropPercent",global) && positive(p.getProperty("backpackDropPercent"))
+                || visible(p,"bundleDropPercent",global) && positive(p.getProperty("bundleDropPercent"));
+            case "backpackItems" -> positive(p.getProperty("backpackDropPercent")) || !p.getProperty("backpackRule").trim().equalsIgnoreCase("NONE");
             case "toolItems" -> mode.equals("TOOLS") || mode.equals("TOOLS_ARMOR");
             case "armorItems" -> mode.equals("ARMOR") || mode.equals("TOOLS_ARMOR");
             case "extraKeepPercent","keepAccessories","keepHotbar","keepOffhand","keepWornArmor",
@@ -120,12 +129,12 @@ public final class Editor extends Panel {
         for (int t=0;t<TABS.length;t++) {
             if (Arrays.stream(PAGES[t]).noneMatch(this::shown)) continue;
             int index=t;
-            button(x-146+59*t,top+31,56,TABS[t],b->{page=index;init();}).active=t!=page;
+            button(x-146+49*t,top+31,46,TABS[t],b->{page=index;init();}).active=t!=page;
         }
         int y=top+58;
         for (Row row : PAGES[page]) {
             String key=row.key;
-            if (page!=4 && !shown(row)) continue;
+            if (page!=4 && !key.equals("refillBags") && !shown(row)) continue;
             String value=draft.getProperty(key).trim();
             AbstractWidget widget;
             if (row.options.length>0) {
@@ -155,11 +164,11 @@ public final class Editor extends Panel {
                 if (number) field.setFilter(s->s.matches("[0-9]*"));
                 field.setResponder(s->{
                     draft.setProperty(key,s);
-                    if (page==4) updateTax();
+                    if (page>=4) updateTax();
                 });
                 widget=addRenderableWidget(field);
             }
-            if (page==4) taxControls.put(key,widget);
+            if (page==4 || key.equals("refillBags")) taxControls.put(key,widget);
 
             y+=24;
         }

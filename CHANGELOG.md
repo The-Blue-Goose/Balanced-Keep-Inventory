@@ -1,5 +1,17 @@
 # Release notes
 
+## [0.2.5 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.5)
+
+**Keep the bag and choose how much cargo to risk.** On modern builds, choose Keep under Slots → Backpacks, then set the cargo percentage under Bags. Backpacks and bundles default to 0% dropped. Refill is on by default and moves recovered items back into the matching bag when possible.
+
+- **Soulbound** now includes a Soulbound-only preset and namespaced translation-key matching on Forge 1.7.10. Enchantment owners control level loss and permanence. Tested Ensorcellation on Forge 1.20.1 including Corpse and SF’s SoulBound separately on NeoForge 1.21.1.
+- **Cargo recovery** tested with bundles, Sophisticated Backpacks, Traveler’s Backpack and Useful Backpacks through Corpse’s transfer action on NeoForge 1.21.1. Inmis has an unverified component adapter. Legacy builds handle whole bags only.
+- **Limits** include available death-drop slots, supported storage APIs and grave event order. Excess stays in the bag. Refill tags can temporarily prevent stacking. Check your mod combination in a backup world.
+
+[Download table](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#downloads) · [Bag settings and tests](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#keep-the-backpack-and-risk-the-contents) · [Soulbound compatibility](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#soulbound-compatibility)
+
+Install one matching JAR. The all-builds ZIP includes all 29 builds, presets and documentation.
+
 ## [0.2.4 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.4)
 
 **Soulbound compatibility** is enabled by default for applied enchantments named `soulbound` or `soul_bound` in any namespace. Their owning mod handles item return, charges and damage. Balanced Keep Inventory skips its own tax, drops and percentage rules for those items.

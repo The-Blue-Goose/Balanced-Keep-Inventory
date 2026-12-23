@@ -15,6 +15,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class PlayerMixin {
     @Unique private ItemStack[] balanced$held, balanced$remainders;
     @Unique private long balanced$mask, balanced$taxSlots;
+    @Unique private Bags balanced$bags;
+    @Inject(method="tick", at=@At("TAIL"))
+    private void balanced$recover(CallbackInfo ci) {
+        ServerPlayer p=(ServerPlayer)(Object)this;
+        if(p.tickCount%20==0) Bags.recover(p);
+    }
     @Unique private int balanced$floor;
     @Unique private int balanced$points, balanced$wear;
     @Unique private int balanced$level, balanced$total;
@@ -55,8 +61,9 @@ public abstract class PlayerMixin {
                 balanced$held[i] = stack.split(count);
             }
             balanced$mask |= 1L << i;
-            if (rules.wear > 0 && balanced$held[i].isDamageableItem()) eligible |= 1L << i;
+            if (rules.wear > 0 && balanced$held[i].isDamageableItem() && !rules.portable(balanced$held[i])) eligible |= 1L << i;
         }
+        balanced$bags = Bags.stage(p,rules,balanced$held);
         balanced$taxSlots = DurabilityTax.select(eligible,rules.wearCoverage,java.util.concurrent.ThreadLocalRandom.current());
         balanced$level = p.experienceLevel;
         balanced$total = p.totalExperience;
@@ -75,6 +82,8 @@ public abstract class PlayerMixin {
     private void balanced$finish(DamageSource cause, CallbackInfo ci) {
         if (balanced$held == null) return;
         ServerPlayer p = (ServerPlayer)(Object)this;
+        if (balanced$bags != null) balanced$bags.finish(p);
+        balanced$bags = null;
         for (int i=0; i<balanced$held.length; i++) {
             ItemStack s = balanced$held[i];
             if (s == null) continue;

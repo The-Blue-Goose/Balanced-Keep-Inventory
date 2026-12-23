@@ -4,7 +4,11 @@ import java.util.Arrays;
 public final class LegacyCheck {
     public static void main(String[] args) {
         java.util.Set<String> ids = new java.util.HashSet<>(Arrays.asList("*:soulbound","*:soul_bound","custom:bind"));
-        assert Soulbound.matches(ids,"tombstone:soulbound");
+        assert Soulbound.legacy(ids,"enchantment.enderio.soulBound");
+        assert Soulbound.legacy(java.util.Collections.singleton("enderio:soulbound"),"enchantment.enderio.soulBound");
+        assert !Soulbound.legacy(ids,"enchantment.enderio.soulVial");
+        for (String mod : Arrays.asList("tombstone","enderio","cofhcore","ensorcellation","soulbound_sf","yigd"))
+            assert Soulbound.matches(ids,mod+":soulbound");
         assert Soulbound.matches(ids,"soulbound:soulbound");
         assert Soulbound.matches(ids,"example:soul_bound");
         assert Soulbound.matches(ids,"custom:bind");

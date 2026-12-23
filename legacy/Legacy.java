@@ -63,11 +63,15 @@ public final class Legacy {
     private static boolean matches(Set<String> items,String id) {
         return items.contains(id) || items.contains(id.substring(0,id.indexOf(':')+1)+"*");
     }
-    public int decision(String id,boolean durable,boolean tool,boolean equipped,int slot) {
+    public boolean portable(String id) {
         String name=id.substring(id.indexOf(':')+1);
-        boolean backpack=name.equals("backpack") || name.endsWith("_backpack") || name.startsWith("backpack_small")
+        return name.equals("backpack") || name.endsWith("_backpack") || name.startsWith("backpack_small")
             || name.equals("backpack_medium") || name.equals("backpack_large") || name.equals("rucksack")
+            || name.endsWith("_rucksack") || id.startsWith("travelersbackpack:") && name.startsWith("travelers_backpack")
             || matches(packs,id);
+    }
+    public int decision(String id,boolean durable,boolean tool,boolean equipped,int slot) {
+        boolean backpack=portable(id);
         if(matches(drop,id) || backpack && pack.equals("DROP")) return -1;
         if(matches(keep,id) || matches(whitelist,id) || backpack && pack.equals("KEEP") || slot>=0 && slot<9 && hotbar ||
             slot==40 && hand || slot>=36 && slot<40 && worn) return 1;

@@ -73,7 +73,7 @@ public abstract class PlayerMixin {
                 balanced$held[i] = stack.split(count);
             }
             balanced$mask |= 1L << i;
-            if (rules.wear > 0 && balanced$held[i].isDamageableItem()) eligible |= 1L << i;
+            if (rules.wear > 0 && balanced$held[i].isDamageableItem() && !rules.portable(net.minecraft.core.Registry.ITEM.getKey(balanced$held[i].getItem()).toString())) eligible |= 1L << i;
         }
         balanced$taxSlots = DurabilityTax.select(eligible,rules.wearCoverage,java.util.concurrent.ThreadLocalRandom.current());
         balanced$level = p.experienceLevel;

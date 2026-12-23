@@ -7,6 +7,8 @@ shutil.copy('common/DurabilityTax.java',out)
 shutil.copy('common/Soulbound.java',out)
 shutil.copy('legacy/defaults.properties',root/'resources/balancedkeep-defaults.properties'.strip())
 s=P('common/PlayerMixin.java').read_text()
+s=s[:s.index('    @Unique private Bags')] + s[s.index('    @Unique private int balanced$floor'):]
+s='\n'.join(line for line in s.split('\n') if 'balanced$bags' not in line).replace('!rules.portable(balanced$held[i])','!rules.portable(net.minecraft.core.Registry.ITEM.getKey(balanced$held[i].getItem()).toString())')
 s=s.replace('Rules rules = Rules.forPlayer(p);','Legacy rules = Legacy.INSTANCE;').replace('if (rules == null) return;', '''if (!rules.enabled || p.isSpectator() || p.level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY)) return;
         if (rules.pvp && cause!=null && cause.getEntity() instanceof ServerPlayer && cause.getEntity()!=p) return;''')
 s=s.replace('.getInventory()', '.inventory').replace('.level()', '.level').replace('var inv =','net.minecraft.world.entity.player.Inventory inv =')

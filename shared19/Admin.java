@@ -18,9 +18,9 @@ public class Admin {
             case "soulboundEnchantments" -> List.of("*:soulbound,*:soul_bound","-");
             case "mode" -> Arrays.stream(Policy.Mode.values()).map(Enum::name).toList();
             case "experience" -> Arrays.stream(Policy.XP.values()).map(Enum::name).toList();
-            case "backpackRule" -> List.of("NONE","KEEP","DROP");
+            case "backpackRule","bundleRule" -> List.of("NONE","KEEP","DROP");
             case "minimumDurability" -> List.of("1","2","5","10","25","50");
-            case "percent","extraKeepPercent","wearPercent","wearCoveragePercent" -> List.of("0","10","25","50","75","100");
+            case "backpackDropPercent","bundleDropPercent","percent","extraKeepPercent","wearPercent","wearCoveragePercent" -> List.of("0","10","25","50","75","100");
             default -> List.of("true","false");
         };
     }

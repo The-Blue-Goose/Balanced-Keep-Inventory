@@ -4,7 +4,7 @@
 
 With the defaults, a player who dies at level 30 keeps their damageable pickaxe and armor, gets 100 XP points back and leaves their building materials for recovery. Set `extraKeepPercent=50` and a stack of 64 blocks splits evenly between the player and the death location.
 
-[Download v0.2.4 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.4) · [Update cadence](#update-cadence) · [Configuration](#configuration-reference) · [Soulbound](#soulbound-compatibility) · [Compatibility](#mod-compatibility) · [Testing](#what-was-tested) · [Report an issue](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/issues/new)
+[Download v0.2.5 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.5) · [Update cadence](#update-cadence) · [Configuration](#configuration-reference) · [Soulbound](#soulbound-compatibility) · [Compatibility](#mod-compatibility) · [Testing](#what-was-tested) · [Report an issue](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/issues/new)
 
 ## Downloads
 
@@ -12,21 +12,21 @@ Choose **one JAR** for the exact Minecraft version and loader. The loader column
 
 | Track | Minecraft | Fabric | Forge | NeoForge | Java |
 | --- | --- | --- | --- | --- | --- |
-| Legacy | 1.7.10 | — | [10.13.4.1614](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Forge-1.7.10-0.2.4.jar) | — | 8 |
-| Legacy | 1.12.2 | — | [14.23.5.2860](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Forge-1.12.2-0.2.4.jar) | — | 8 |
-| Legacy | 1.15.2 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-1.15.2-0.2.4.jar) | [31.2.57](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Forge-1.15.2-0.2.4.jar) | — | 8 |
-| Modpack | 1.19.2 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-1.19.2-0.2.4.jar) | [43.4.0](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Forge-1.19.2-0.2.4.jar) | — | 17 |
-| Modpack | 1.20.1 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-1.20.1-0.2.4.jar) | [47.4.5](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Forge-1.20.1-0.2.4.jar) | [47.1.106](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-NeoForge-1.20.1-0.2.4.jar) | 17 |
-| Modpack | 1.21.1 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-1.21.1-0.2.4.jar) | [52.1.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Forge-1.21.1-0.2.4.jar) | [21.1.211](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-NeoForge-1.21.1-0.2.4.jar) | 21 |
-| Current | 1.21.2 – 1.21.11 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.4) | — | — | 21 |
-| Current | 26.1 – 26.4.1 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.4) | — | — | 25 |
+| Legacy | 1.7.10 | — | [10.13.4.1614](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Forge-1.7.10-0.2.5.jar) | — | 8 |
+| Legacy | 1.12.2 | — | [14.23.5.2860](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Forge-1.12.2-0.2.5.jar) | — | 8 |
+| Legacy | 1.15.2 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.15.2-0.2.5.jar) | [31.2.57](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Forge-1.15.2-0.2.5.jar) | — | 8 |
+| Modpack | 1.19.2 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.19.2-0.2.5.jar) | [43.4.0](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Forge-1.19.2-0.2.5.jar) | — | 17 |
+| Modpack | 1.20.1 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.20.1-0.2.5.jar) | [47.4.5](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Forge-1.20.1-0.2.5.jar) | [47.1.106](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-NeoForge-1.20.1-0.2.5.jar) | 17 |
+| Modpack | 1.21.1 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.1-0.2.5.jar) | [52.1.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Forge-1.21.1-0.2.5.jar) | [21.1.211](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-NeoForge-1.21.1-0.2.5.jar) | 21 |
+| Current | 1.21.2 – 1.21.11 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.5) | — | — | 21 |
+| Current | 26.1 – 26.4.1 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.5) | — | — | 25 |
 
 <details>
 <summary>Download a Current Fabric build by Minecraft version</summary>
 
-**Java 21** · [1.21.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-1.21.2-0.2.4.jar) · [1.21.3](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-1.21.3-0.2.4.jar) · [1.21.4](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-1.21.4-0.2.4.jar) · [1.21.5](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-1.21.5-0.2.4.jar) · [1.21.6](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-1.21.6-0.2.4.jar) · [1.21.7](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-1.21.7-0.2.4.jar) · [1.21.8](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-1.21.8-0.2.4.jar) · [1.21.9](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-1.21.9-0.2.4.jar) · [1.21.10](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-1.21.10-0.2.4.jar) · [1.21.11](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-1.21.11-0.2.4.jar)
+**Java 21** · [1.21.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.2-0.2.5.jar) · [1.21.3](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.3-0.2.5.jar) · [1.21.4](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.4-0.2.5.jar) · [1.21.5](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.5-0.2.5.jar) · [1.21.6](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.6-0.2.5.jar) · [1.21.7](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.7-0.2.5.jar) · [1.21.8](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.8-0.2.5.jar) · [1.21.9](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.9-0.2.5.jar) · [1.21.10](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.10-0.2.5.jar) · [1.21.11](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.11-0.2.5.jar)
 
-**Java 25** · [26.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-26.1-0.2.4.jar) · [26.1.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-26.1.1-0.2.4.jar) · [26.1.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-26.1.2-0.2.4.jar) · [26.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-26.2-0.2.4.jar) · [26.3](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-26.3-0.2.4.jar) · [26.4](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-26.4-0.2.4.jar) · [26.4.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-Fabric-26.4.1-0.2.4.jar)
+**Java 25** · [26.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-26.1-0.2.5.jar) · [26.1.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-26.1.1-0.2.5.jar) · [26.1.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-26.1.2-0.2.5.jar) · [26.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-26.2-0.2.5.jar) · [26.3](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-26.3-0.2.5.jar) · [26.4](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-26.4-0.2.5.jar) · [26.4.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-26.4.1-0.2.5.jar)
 
 </details>
 
@@ -65,11 +65,12 @@ The mod has its own `enabled` switch. Turning it off leaves the vanilla rule and
 | [Balanced defaults](presets/default.properties) | Keep damageable gear and supported equipped accessories. Recover ordinary cargo. Get the normal recoverable share of XP back automatically. |
 | [Create](presets/create.properties) | Also protect the wrench, goggles, schematic and quill, and schematic. The [durability tax](#durability-tax) charges 2% on all retained damageable gear in standard slots, with two uses protected. Create is optional. |
 | [Full retention](presets/full.properties) | Keep all ordinary items and all XP, with Vanishing protection enabled and no wear penalty. Useful for a pack that wants full retention by default. |
+| [Soulbound only](presets/soulbound.properties) | Let enchantment mods return gear while ordinary items and XP drop normally. Set `extraKeepPercent=50` to keep half of ordinary items with no preference for tools. |
 | [Legacy defaults](legacy/defaults.properties) | Java 8 configuration with standard inventory slots, XP, backpack rules and explicit item lists. |
 
 Only Create turns the tax on by default. All presets accept the same whitelist and tax keys.
 
-Download the raw preset, rename it to `balancedkeep.properties` and put it in the appropriate location. The first three presets target modern editions.
+Download the raw preset, rename it to `balancedkeep.properties` and put it in the appropriate location. The first four presets target modern editions.
 
 ### Which file should I edit?
 
@@ -94,6 +95,7 @@ Opening the editor from the title screen changes defaults for future worlds. In 
 | **Slots** | Configure backpacks, equipped accessories, hotbar, worn armor and offhand |
 | **Gear** | Set Soulbound IDs, Vanishing and PvP behavior. Classify extra items as tools or armor |
 | **Items** | Set preset protections, add to the item whitelist, exclude items, and identify backpacks. From the title screen, toggle **Config commands** here too |
+| **Bags** | Set bundle behavior, the share of each bag’s contents to drop and whether recovered cargo goes back inside |
 | **Tax** | Set the durability cost, the share of retained gear affected, and the minimum remaining durability |
 
 The editor shows controls as they become relevant. Choose CUSTOM for the XP percentage, enable a backpack exception for the extra backpack list, or select a tools or armor mode to edit those classifications. ALL hides redundant protections. Turning the policy off leaves the enable switch and, where available, the global command toggle. Hidden settings keep their saved values until you change or reset them.
@@ -103,8 +105,8 @@ Use **Pick** to search loaded registry IDs by item or mod, toggle entries, selec
 ## How retention works
 
 1. Vanilla Keep Inventory, a disabled policy, or an applicable PvP bypass takes precedence.
-2. [Active Soulbound enchantments](#soulbound-compatibility) stay under their owning mod’s control. For other items, entries in `alwaysDrop` and respected Vanishing items receive no protection. Backpack **DROP** also wins over ordinary protections, even with 100% extra retention.
-3. Backpack **KEEP**, `alwaysKeep`, `itemWhitelist`, protected slots and the selected mode protect matching stacks.
+2. [Active Soulbound enchantments](#soulbound-compatibility) stay under their owning mod’s control. For other items, entries in `alwaysDrop` and respected Vanishing items receive no protection. Backpack and bundle **DROP** also wins over ordinary protections, even with 100% extra retention.
+3. Backpack and bundle **KEEP**, `alwaysKeep`, `itemWhitelist`, protected slots and the selected mode protect matching stacks.
 4. Apply `extraKeepPercent` to the remaining eligible **individual items** in regular player slots. Supported accessory slots use their own rules. The contents of portable containers are never divided.
 5. The normal death pipeline handles what remains. Protected gear returns to its original slot where possible. Apply any configured wear and award retained XP.
 
@@ -160,11 +162,44 @@ Modern builds through 1.21.1 recognize tiered gear, projectile weapons, tridents
 | `keepOffhand` | `false` | Protect the offhand where that slot exists |
 | `keepWornArmor` | `false` | Protect equipped armor slots independently of the item classification |
 | `backpackRule` | `NONE` | NONE treats bags normally. KEEP protects them. DROP excludes them even when equipped through a supported API |
+| `bundleRule` | `NONE` | Modern only. Same three choices as backpacks, independent of their setting. Includes dyed vanilla bundles where available |
+| `backpackDropPercent` | `0` | Modern only. Share of eligible cargo to remove from each retained, supported backpack. Zero preserves everything inside |
+| `bundleDropPercent` | `0` | Modern only. Share of eligible cargo to remove from each retained bundle |
+| `refillBags` | `true` | Modern only. Try to return recovered cargo to the same bag when its inventory is available. Disable to recover loose items |
 | `backpackItems` | Four modern tags, empty on legacy | Additional items or tags to recognize as backpacks |
 
 Modern builds recognize item paths named `backpack` or `rucksack`, ending with `_backpack` or `_rucksack`, or ending with `/backpack`. The default list adds `#c:backpacks`, `#forge:backpacks`, `#travelersbackpack:custom_travelers_backpack` and `#usefulbackpacks:backpack`. Replacing the list removes those tag matches. Add the exact registry ID for a missed bag.
 
-A kept backpack normally carries its stored contents home. Choose DROP to discourage using death to transport large amounts of cargo. A mod that stores bags in a separate player database can bypass item-based rules.
+#### Keep the backpack and risk the contents
+
+For a pack that protects your bag and leaves half its contents at the death site, choose **Slots → Backpacks → Keep**, then **Bags → Pack contents drop % → 50**. Set **Bundles** and **Bundle contents drop %** independently on the Bags tab. The equivalent file settings are
+
+```properties
+backpackRule=KEEP
+backpackDropPercent=50
+bundleRule=KEEP
+bundleDropPercent=50
+refillBags=true
+```
+
+A bag with 32 stone keeps 16 and puts 16 into normal death drops. The percentage counts individual items, rounding fractional totals randomly per bag. It applies after the ordinary inventory roll, so cargo never rolls twice. At 100%, all eligible contents leave if space permits. **DROP** sends the bag to ordinary death handling with its contents intact. A retained bag is exempt from the durability tax to avoid destroying its cargo. Java 8 builds only handle whole backpacks.
+
+| Storage | Scope |
+| --- | --- |
+| Vanilla bundles | NBT on 1.19.2 and 1.20.1, bundle components on 1.21.1 and newer. Availability depends on the game and enabled features |
+| [Sophisticated Backpacks](https://modrinth.com/mod/sophisticated-backpacks) | Main inventory via the wrapper and item handler. Tested 3.25.28.1537 |
+| [Traveler’s Backpack](https://modrinth.com/mod/travelersbackpack) | Storage handler only. Tested 10.1.33 in a regular inventory slot |
+| [Useful Backpacks](https://modrinth.com/mod/useful-backpacks) | The mod’s inventory and save methods. Tested 3.0.2.129 |
+| [Inmis](https://modrinth.com/mod/inmis) | Component adapter for 1.21.1 Fabric. Untested in game |
+
+**Recovery test.** On NeoForge 1.21.1 with Corpse 1.1.13, a simulated player carried a bundle and the three tested backpacks, each holding 32 stone. Each retained 16 after death. Corpse’s transfer action and the refill pass brought each back to 32. A second pass added nothing. Other versions, upgrades, equipped bags and grave mods need pack testing.
+
+**Limits and safeguards**
+
+- Cargo goes through available main inventory and hotbar slots, including slots freed by protected items. If those fill, excess stays in the bag. A grave that collects vanilla drops can collect the removed stacks. Grave mods that snapshot earlier or strip item data may behave differently.
+- Refill adds a bag ID and temporary routing data on withdrawn stacks. This can prevent stacking until pickup. Once a second, with container screens closed, the server checks for actual recovered items. If the matching bag is missing, ambiguous, full or rejects them, they stay loose. Refill never creates loot from a death record. Turn it off before death to skip routing data.
+- Only regular cargo is eligible. Nested recognized bags and matched Soulbound cargo stay inside. Stored items do not run the equipped enchantment’s death event. Upgrades, tanks and crafting slots are outside the adapters. Ordinary gear and whitelist rules govern the shell, not individual cargo.
+- Compatible Curios, Trinkets and Accessories APIs can expose equipped bags. Private wearable slots, shared storage and other mods’ special inventories may be inaccessible. Adding an ID to `backpackItems` identifies the shell only. If BKI cannot open a supported handler, it leaves the contents alone. Test custom setups in a backup save.
 
 ### Durability tax
 
@@ -266,13 +301,27 @@ Legacy Forge observes death and matches actual dropped stacks to the original in
 
 | Soulbound integration | Applied enchantment ID | Verified on Minecraft 1.21.1 with NeoForge 21.1.211 |
 | --- | --- | --- |
-| [Soulbound Enchantment](https://modrinth.com/mod/soulbound-enchantment) 1.0.1 | `soulbound:soulbound` | Compatible alone and alongside Corpse 1.1.13. One pickaxe returned with the enchantment’s own durability loss. No copy appeared in the corpse. |
+| [SF’s SoulBound](https://www.curseforge.com/minecraft/mc-mods/sfs-soulbound) 1.0.0 | `soulbound_sf:soulbound` | One enchanted pickaxe returned with no extra damage. |
+| [Soul Bound Enchantment](https://www.curseforge.com/minecraft/mc-mods/soul-bound-enchantment) / [Soulbound Enchantment](https://modrinth.com/mod/soulbound-enchantment) 1.0.1 | `soulbound:soulbound` | Compatible alone and alongside Corpse 1.1.13. One pickaxe returned with the enchantment’s own durability loss. No copy appeared in the corpse. |
 | [Corail Tombstone](https://modrinth.com/mod/corail-tombstone) 9.5.6 | `tombstone:soulbound` | Compatible. One enchanted pickaxe returned after the respawn event. |
 | [You’re in Grave Danger](https://modrinth.com/mod/yigd) 2.0.13 | `yigd:soulbound` | Compatible. One enchanted pickaxe returned without the extra durability tax. |
 
 These tests used a simulated player on a NeoForge development server, with a 100% tax, breakage allowed and 100% extra retention. Each test returned exactly one enchanted pickaxe to the player and left none on the ground. The ordinary control pickaxe broke. Tests covered individual integrations in standard inventory slots. Stacking multiple grave handlers, other game versions and separate equipment slots require pack testing.
 
-**Adding another enchantment.** Open **Gear → Soulbound IDs** or edit `soulboundEnchantments` in the properties file. The default matches the exact paths `soulbound` and `soul_bound` in any namespace. To add a different path, keep the defaults and append the registered ID, for example `soulboundEnchantments=*:soulbound,*:soul_bound,example:binding_of_return`. On Forge 1.7.10 the matcher uses the lowercase final part of the enchantment’s translation key under `legacy:`.
+#### Level loss and older packs
+
+| Integration | BKI versions and behavior |
+| --- | --- |
+| [Ensorcellation](https://www.curseforge.com/minecraft/mc-mods/ensorcellation) | `ensorcellation:soulbound`. Reviewed the [1.19.x handler](https://github.com/CoFH/Ensorcellation/blob/1.19.x/src/main/java/cofh/ensorcellation/event/SoulboundEvents.java) for 1.19.2 and tested 5.0.2.24 on Forge 1.20.1. [Ensorcellation’s handler](https://github.com/CoFH/Ensorcellation/blob/1.20.1/src/main/java/cofh/ensorcellation/common/event/SoulboundEvents.java) performs its own roll. With permanence disabled, the chance to lose a level is 1 in (level + 1). Level I can disappear. Permanent mode can normalize excess levels to I. |
+| [CoFH Core](https://teamcofh.com/docs/1.12/cofh-core/soulbound/) in Thermal Foundation packs | Forge 1.12.2. CoFH Core supplies the enchantment and decides level loss. ID matching covered, no live pack test. |
+| [Ender IO](https://www.curseforge.com/minecraft/mc-mods/ender-io) | Forge 1.7.10 matches `enchantment.enderio.soulBound` by translation key. Forge 1.12.2 matches the registered Soulbound path. Matcher checks only. This applies where the item enchantment exists. |
+| [Enchantment Solution](https://www.spigotmc.org/resources/enchantment-solution.59556/) | Spigot plugin. No Bukkit bridge or support for effects stored only in lore or plugin data. |
+
+In Forge 1.20.1 development tests with CoFH Core 11.0.2.56 and a simulated player, 60 deaths with permanence off returned one pickaxe each, with both unchanged and reduced levels. With permanence on, 24 level II pickaxes returned at level I. A further 12 deaths with Corpse 1.0.23, `mode=NONE` and 50% ordinary retention returned one enchanted tool each, with no tool copy in the corpse. BKI does not roll again or restore the old enchantment.
+
+Use the [Soulbound only preset](presets/soulbound.properties) with vanilla keepInventory off. Delegation lets the owning mod handle the item. A grave that takes the item before that handler runs can still interfere. BKI does not force a second return.
+
+**Adding another enchantment.** Open **Gear → Soulbound IDs** or edit `soulboundEnchantments` in the properties file. The default matches the exact paths `soulbound` and `soul_bound` in any namespace. To add a different path, keep the defaults and append the registered ID, for example `soulboundEnchantments=*:soulbound,*:soul_bound,example:binding_of_return`. On Forge 1.7.10 the matcher uses the lowercase final part of the enchantment’s translation key under `legacy:`. A namespaced key such as `enderio:soulbound` also matches its corresponding translation key.
 
 Only applied enchantments count. A stored book, an item name or lore alone does not activate this behavior. The check reads enchantment IDs and cannot tell if a pack has disabled the owning mod’s return feature. **If that feature is disabled**, replace the wildcards with only the active IDs or leave the setting empty to use ordinary Balanced Keep Inventory rules. A blank value cannot disable another mod’s own death handling.
 

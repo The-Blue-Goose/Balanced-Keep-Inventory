@@ -201,6 +201,66 @@ class DeathTest {
         }
     }
 
+    @Test void recoveredBundleUsesActualCargoOnce(@TempDir Path dir) throws Exception {
+        MinecraftServer server=mock(MinecraftServer.class);
+        when(server.getWorldPath(any())).thenReturn(dir);
+        ServerPlayer p=mock(ServerPlayer.class);
+        when(p.getServer()).thenReturn(server);
+        when(p.isAlive()).thenReturn(true);
+        var inv=new Inventory(p);
+        when(p.getInventory()).thenReturn(inv);
+        var props=Rules.defaults();
+        ItemStack bag=new ItemStack(Items.BUNDLE);
+        Path file=dir.resolve("balancedkeep.properties");
+        assertEquals(0,Rules.save(file,props).decision(bag,10));
+        props.setProperty("bundleRule","DROP");
+        assertEquals(-1,Rules.save(file,props).decision(bag,-1));
+        props.setProperty("bundleRule","KEEP");
+        props.setProperty("bundleDropPercent","50");
+        Rules r=Rules.save(file,props);
+        Rules.reload(server);
+        assertEquals(1,r.decision(bag,10));
+        assertTrue(BagStorage.open(p,bag).put(0,new ItemStack(Items.STONE,32)).isEmpty());
+        ItemStack[] kept=new ItemStack[41];
+        kept[10]=bag;
+        var cancelled=Bags.stage(p,r,kept);
+        assertEquals(16,inv.getItem(0).getCount());
+        cancelled.finish(p);
+        assertTrue(inv.getItem(0).isEmpty());
+        assertEquals(32,total(p,bag));
+        var death=Bags.stage(p,r,kept);
+        var returned=inv.removeItemNoUpdate(0).copy();
+        death.finish(p);
+        assertEquals(16,total(p,bag));
+        inv.setItem(10,bag);
+        Bags.recover(p);
+        assertEquals(16,total(p,bag));
+        inv.setItem(7,returned);
+        Bags.recover(p);
+        Bags.recover(p);
+        assertTrue(inv.getItem(7).isEmpty());
+        assertEquals(32,total(p,bag));
+        inv.removeItemNoUpdate(10);
+        props.setProperty("bundleDropPercent","100");
+        r=Rules.save(file,props);
+        Bags.stage(p,r,kept);
+        assertEquals(0,total(p,bag));
+        assertTrue(BagStorage.open(p,bag).put(0,new ItemStack(Items.DIRT,64)).isEmpty());
+        inv.setItem(10,bag);
+        Bags.recover(p);
+        assertEquals(64,total(p,bag));
+        assertEquals(32,inv.getItem(0).getCount());
+        assertEquals("",BagStorage.read(inv.getItem(0),Bags.ROUTE));
+        props.setProperty("bundleDropPercent","101");
+        assertThrows(IllegalArgumentException.class,()->Rules.save(file,props));
+    }
+    private int total(ServerPlayer p,ItemStack bag) throws Exception {
+        var storage=BagStorage.open(p,bag);
+        int n=0;
+        for(int i=0;i<storage.size();i++) n+=storage.get(i).getCount();
+        return n;
+    }
+
     @Test void delegateOnlyAppliedEnchantments(@TempDir Path dir) throws Exception {
         Properties config=Rules.defaults();
         config.setProperty("mode","ALL");

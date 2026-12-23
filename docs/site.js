@@ -60,12 +60,20 @@ const integrations = [
  ['graves soul','You’re in Grave Danger','yigd','Tested','Soulbound only · 2.0.13'],
  ['graves','GraveStone Mod','gravestone-mod','Untested','Check recovery in a test world.'],
  ['graves','Gravestones','gravestones','Untested','Check recovery in a test world.'],
- ['soul','Soulbound Enchantment','soulbound-enchantment','Tested','With and without Corpse · 1.0.1']
+ ['bags','Sophisticated Backpacks','sophisticated-backpacks','Tested','Cargo split and Corpse refill · 3.25.28'],
+ ['bags','Traveler’s Backpack','travelersbackpack','Tested','Main storage in inventory · 10.1.33'],
+ ['bags','Useful Backpacks','useful-backpacks','Tested','Cargo split and Corpse refill · 3.0.2.129'],
+ ['bags','Inmis','inmis','Adapter','Component storage · Fabric 1.21.1'],
+ ['soul','Ensorcellation','ensorcellation','Tested','Level loss, permanence and Corpse · Forge 1.20.1'],
+ ['soul','CoFH Core / Thermal Foundation','cofh-core','Conditional','Native level loss · Forge 1.12.2'],
+ ['soul','Ender IO','enderio','Conditional','Legacy Soulbound matching · 1.7.10 and 1.12.2'],
+ ['soul','SF’s SoulBound','sfs-soulbound','Tested','Enchanted gear · 1.0.0'],
+ ['soul','Soul Bound Enchantment','soulbound-enchantment','Tested','With and without Corpse · 1.0.1']
 ]
 for (const [groups,title,slug,status,note] of integrations) {
   const a=document.createElement('a')
   a.className='mod'
-  a.href=slug==='baubles'?'https://www.curseforge.com/minecraft/mc-mods/baubles':'https://modrinth.com/mod/'+slug
+  a.href=['baubles','ensorcellation','sfs-soulbound','enderio'].includes(slug)?'https://www.curseforge.com/minecraft/mc-mods/'+slug:'https://modrinth.com/mod/'+slug
   a.dataset.groups=groups
   a.innerHTML='<div><b>'+title+' <svg><use href="#out"/></svg></b><small>'+note+'</small></div><span class="tag '+status.toLowerCase()+'">'+status+'</span>'
   $('mods').append(a)
@@ -86,7 +94,7 @@ function target(){
   const v=$('game').value
   const java=v.startsWith('26.')?25:v.startsWith('1.21.')?21:['1.19.2','1.20.1'].includes(v)?17:8
   $('runtime').textContent='Java '+java+' · '+$('loader').value+' · Minecraft '+v
-  $('jar').href='https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.4/BalancedKeepInventory-'+$('loader').value+'-'+v+'-0.2.4.jar'
+  $('jar').href='https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-'+$('loader').value+'-'+v+'-0.2.5.jar'
 }
 function populate(){
   const list=versions[$('loader').value], previous=$('game').value
