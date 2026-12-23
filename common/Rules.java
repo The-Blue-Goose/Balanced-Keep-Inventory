@@ -36,9 +36,11 @@ public final class Rules {
         # NONE, KEEP, DROP
         backpackRule=NONE
         bundleRule=NONE
-        # Per kept bag, enter a drop percentage or inclusive range such as 40-60.
+        shulkerRule=NONE
+        # Any positive cargo rate protects the container, even on a zero roll. Use 50 or 40-60.
         backpackDropPercent=0
         bundleDropPercent=0
+        shulkerDropPercent=0
         refillBags=true
         backpackItems=#c:backpacks,#forge:backpacks,#travelersbackpack:custom_travelers_backpack,#usefulbackpacks:backpack
         keepAccessories=true
@@ -65,7 +67,7 @@ public final class Rules {
         vanillaPvp=false
         """;
     enum Backpack { NONE, KEEP, DROP }
-    final Backpack backpackRule, bundleRule;
+    final Backpack backpackRule, bundleRule, shulkerRule;
     // Bags have independent loss rates. A single value keeps existing configs valid.
     record DropRange(int low, int high) {
         DropRange {
@@ -80,7 +82,7 @@ public final class Rules {
             return low == high ? low : java.util.concurrent.ThreadLocalRandom.current().nextInt(low,high+1);
         }
     }
-    final DropRange backpackDrop, bundleDrop;
+    final DropRange backpackDrop, bundleDrop, shulkerDrop;
     final boolean refillBags;
     final Set<String> backpacks;
     public final ItemSplit split;
@@ -141,6 +143,8 @@ public final class Rules {
         bundleRule = Backpack.valueOf(value("bundleRule").toUpperCase(Locale.ROOT));
         backpackDrop = DropRange.parse(value("backpackDropPercent"));
         bundleDrop = DropRange.parse(value("bundleDropPercent"));
+        shulkerRule = Backpack.valueOf(value("shulkerRule").toUpperCase(Locale.ROOT));
+        shulkerDrop = DropRange.parse(value("shulkerDropPercent"));
         refillBags = flag("refillBags");
         backpacks = entries("backpackItems");
         mode = Mode.valueOf(value("mode").toUpperCase(Locale.ROOT));
@@ -218,21 +222,41 @@ public final class Rules {
     static boolean bundle(ItemStack s) {
         return s.getItem() instanceof BundleItem;
     }
+    static boolean shulker(ItemStack s) {
+        var id = BuiltInRegistries.ITEM.getKey(s.getItem());
+        return id.getNamespace().equals("minecraft") && (id.getPath().equals("shulker_box")
+            || id.getPath().endsWith("_shulker_box"));
+    }
     public boolean portable(ItemStack s) {
-        return bundle(s) || backpack(s);
+        return bundle(s) || shulker(s) || backpack(s);
+    }
+    DropRange cargoRate(ItemStack bag) {
+        return bundle(bag) ? bundleDrop : shulker(bag) ? shulkerDrop : backpackDrop;
+    }
+    // A contents penalty replaces the shell penalty, even when this death rolls zero.
+    private boolean protectedContainer(ItemStack s) {
+        if (bundleDrop.high()==0 && shulkerDrop.high()==0 && backpackDrop.high()==0) return false;
+        if (bundle(s)) return bundleDrop.high()>0;
+        if (shulker(s)) return shulkerDrop.high()>0;
+        return backpackDrop.high()>0 && backpack(s);
     }
     Backpack shell(ItemStack s) {
-        return bundle(s) ? bundleRule : backpackRule != Backpack.NONE && backpack(s) ? backpackRule : Backpack.NONE;
+        if (bundleRule==Backpack.NONE && shulkerRule==Backpack.NONE && backpackRule==Backpack.NONE) return Backpack.NONE;
+        if (bundle(s)) return bundleRule;
+        if (shulker(s)) return shulkerRule;
+        return backpackRule != Backpack.NONE && backpack(s) ? backpackRule : Backpack.NONE;
     }
     boolean delegated(ItemStack stack) {
         return !soulbound.isEmpty() && Version.soulbound(stack,soulbound);
     }
     boolean forcedDrop(ItemStack s) {
-        return matches(drop,s) || shell(s) == Backpack.DROP;
+        return !protectedContainer(s) && (matches(drop,s) || shell(s) == Backpack.DROP);
     }
     // -1 excludes the stack from percentage retention, 0 is eligible, 1 keeps it.
     public int decision(ItemStack stack, int slot) {
-        if (stack.isEmpty() || delegated(stack) || (vanishing && Version.vanishes(stack)) || matches(drop, stack)) return -1;
+        if (stack.isEmpty() || delegated(stack)) return -1;
+        if (protectedContainer(stack)) return 1;
+        if ((vanishing && Version.vanishes(stack)) || matches(drop, stack)) return -1;
         Backpack rule = shell(stack);
         if (rule == Backpack.DROP) return -1;
         if (rule == Backpack.KEEP) return 1;

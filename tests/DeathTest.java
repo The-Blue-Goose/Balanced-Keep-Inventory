@@ -245,6 +245,99 @@ class DeathTest {
         assertEquals(3, inv.getItem(0).getCount());
     }
 
+    @Test void cargoProtectsEveryShulkerAndPreservesSlots(@TempDir Path dir) throws Exception {
+        MinecraftServer server=mock(MinecraftServer.class);
+        when(server.getWorldPath(any())).thenReturn(dir);
+        ServerPlayer p=mock(ServerPlayer.class);
+        when(p.getServer()).thenReturn(server);
+        Inventory inv=new Inventory(p);
+        when(p.getInventory()).thenReturn(inv);
+        var props=Rules.defaults();
+        props.setProperty("mode","NONE");
+        props.setProperty("keepAccessories","false");
+        props.setProperty("shulkerRule","DROP");
+        props.setProperty("backpackRule","DROP");
+        props.setProperty("backpackItems","minecraft:chest");
+        props.setProperty("backpackDropPercent","0-50");
+        props.setProperty("alwaysDrop","minecraft:red_shulker_box,minecraft:chest");
+        Path file=dir.resolve("balancedkeep.properties");
+        var box=new ItemStack(Items.RED_SHULKER_BOX);
+        assertEquals(-1,Rules.save(file,props).decision(box,0));
+        props.setProperty("shulkerDropPercent","50");
+        Rules r=Rules.save(file,props);
+        Rules.reload(server);
+        for (int slot:new int[]{-1,0,35}) {
+            assertEquals(1,r.decision(new ItemStack(Items.CHEST),slot));
+            assertFalse(r.forcedDrop(new ItemStack(Items.CHEST)));
+            assertEquals(1,r.decision(box,slot));
+            assertFalse(r.forcedDrop(box));
+        }
+        for (Item color:List.of(Items.SHULKER_BOX, Items.WHITE_SHULKER_BOX, Items.ORANGE_SHULKER_BOX,
+                Items.MAGENTA_SHULKER_BOX, Items.LIGHT_BLUE_SHULKER_BOX, Items.YELLOW_SHULKER_BOX,
+                Items.LIME_SHULKER_BOX, Items.PINK_SHULKER_BOX, Items.GRAY_SHULKER_BOX,
+                Items.LIGHT_GRAY_SHULKER_BOX, Items.CYAN_SHULKER_BOX, Items.PURPLE_SHULKER_BOX,
+                Items.BLUE_SHULKER_BOX, Items.BROWN_SHULKER_BOX, Items.GREEN_SHULKER_BOX,
+                Items.RED_SHULKER_BOX, Items.BLACK_SHULKER_BOX)) {
+            var colored=new ItemStack(color);
+            assertTrue(Rules.shulker(colored));
+            assertEquals(1,r.decision(colored,0));
+        }
+        assertTrue(Rules.shulker(new ItemStack(Items.SHULKER_BOX)));
+        assertFalse(Rules.shulker(new ItemStack(Items.SHULKER_SHELL)));
+        BagStorage.mark(box,"custom_marker","preserved");
+        var storage=BagStorage.open(p,box);
+        assertTrue(storage.put(26,new ItemStack(Items.DIAMOND,32)).isEmpty());
+        assertTrue(storage.put(3,new ItemStack(Items.BUNDLE)).isEmpty());
+        var kept=new ItemStack[41];
+        kept[12]=box;
+        var stage=Bags.stage(p,r,kept);
+        var returned=inv.removeItemNoUpdate(0).copy();
+        stage.finish(p);
+        assertEquals(16,returned.getCount());
+        assertEquals(16,BagStorage.open(p,box).get(26).getCount());
+        inv.setItem(20,box);
+        inv.setItem(1,returned);
+        Bags.recover(p);
+        Bags.recover(p);
+        assertTrue(inv.getItem(1).isEmpty());
+        assertEquals(32,BagStorage.open(p,box).get(26).getCount());
+        assertEquals(Items.BUNDLE,BagStorage.open(p,box).get(3).getItem());
+        assertEquals("preserved",BagStorage.read(box,"custom_marker"));
+        verify(p,never()).drop(any(ItemStack.class),anyBoolean());
+    }
+
+    @Test void missingBagDropsCargoOnce(@TempDir Path dir) throws Exception {
+        MinecraftServer server=mock(MinecraftServer.class);
+        when(server.getWorldPath(any())).thenReturn(dir);
+        ServerPlayer p=mock(ServerPlayer.class);
+        when(p.getServer()).thenReturn(server);
+        Inventory inv=new Inventory(p);
+        when(p.getInventory()).thenReturn(inv);
+        Rules.reload(server);
+        var replacement=new ItemStack(Items.SHULKER_BOX);
+        BagStorage.mark(replacement,Bags.BAG,UUID.randomUUID().toString());
+        inv.setItem(5,replacement);
+        var cargo=new ItemStack(Items.DIAMOND,16);
+        BagStorage.mark(cargo,Bags.ROUTE,UUID.randomUUID()+":26");
+        inv.setItem(0,cargo);
+        when(p.drop(same(cargo),eq(false))).thenReturn(mock(net.minecraft.world.entity.item.ItemEntity.class));
+        Bags.recover(p);
+        assertTrue(inv.getItem(0).isEmpty());
+        assertEquals("",BagStorage.read(cargo,Bags.ROUTE));
+        assertEquals(16,cargo.getCount());
+        assertEquals(0,total(p,replacement));
+        inv.setItem(6,cargo);
+        Bags.recover(p);
+        verify(p,times(1)).drop(any(ItemStack.class),anyBoolean());
+        assertSame(cargo,inv.getItem(6));
+        var cancelled=new ItemStack(Items.STONE,8);
+        BagStorage.mark(cancelled,Bags.ROUTE,UUID.randomUUID()+":0");
+        inv.setItem(1,cancelled);
+        Bags.recover(p);
+        assertSame(cancelled,inv.getItem(1));
+        assertEquals("",BagStorage.read(cancelled,Bags.ROUTE));
+    }
+
     @Test void recoveryRequiresUnambiguousDestination(@TempDir Path dir) throws Exception {
         MinecraftServer server = mock(MinecraftServer.class);
         when(server.getWorldPath(any())).thenReturn(dir);

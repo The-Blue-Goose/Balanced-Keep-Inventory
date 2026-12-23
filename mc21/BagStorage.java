@@ -30,6 +30,26 @@ final class BagStorage {
 
     @SuppressWarnings("unchecked")
     static Bags.Storage open(ServerPlayer p, ItemStack bag) throws ReflectiveOperationException {
+        if (Rules.shulker(bag)) {
+            // Preserve sparse slot numbers. Never flatten modded boxes into 27 slots.
+            if (bag.has(DataComponents.CONTAINER_LOOT)) return null;
+            var contents = bag.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
+            var items = net.minecraft.core.NonNullList.withSize(256, ItemStack.EMPTY);
+            contents.copyInto(items);
+            for (int i = 27; i < items.size(); i++) if (!items.get(i).isEmpty()) return null;
+            var inventory = new SimpleContainer(27);
+            for (int i = 0; i < 27; i++) {
+                ItemStack stack = items.get(i);
+                if (stack.getCount() > inventory.getMaxStackSize() || stack.getCount() > stack.getMaxStackSize()) return null;
+                inventory.setItem(i, stack);
+            }
+            return new PackAdapters.Local(inventory) {
+                void save() {
+                    for (int i = 0; i < size(); i++) items.set(i, get(i));
+                    bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items.subList(0, 27)));
+                }
+            };
+        }
         if (Rules.bundle(bag))
             return new Bags.Storage() {
                 List<ItemStack> items =

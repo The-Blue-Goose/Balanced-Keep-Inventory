@@ -92,6 +92,7 @@ const integrations = [
  ['graves soul','You’re in Grave Danger','yigd','Tested','Soulbound only · 2.0.13'],
  ['graves','GraveStone Mod','gravestone-mod','Untested','Check recovery in a test world.'],
  ['graves','Gravestones','gravestones','Untested','Check recovery in a test world.'],
+ ['bags','Shulker boxes','https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#keep-the-backpack-and-risk-the-contents','Tested','All 17 variants · Original slot refill and missing box drops with Corpse on NeoForge 1.21.1'],
  ['bags','Vanilla bundles','https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#keep-the-backpack-and-risk-the-contents','Tested','Split contents and refill from Corpse · NeoForge 1.21.1'],
  ['bags','Sophisticated Backpacks','sophisticated-backpacks','Tested','Main storage and Corpse refill · 3.25.28.1537'],
  ['bags','Traveler’s Backpack','travelersbackpack','Tested','Cargo split and Corpse refill in a regular inventory slot · 10.1.33'],
@@ -146,7 +147,7 @@ function target(){
   const v=$('game').value
   const java=v.startsWith('26.')?25:v.startsWith('1.21.')?21:['1.19.2','1.20.1'].includes(v)?17:8
   $('runtime').textContent='Java '+java+' · '+$('loader').value+' · Minecraft '+v
-  $('jar').href='https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.9/BalancedKeepInventory-'+$('loader').value+'-'+v+'-0.2.9.jar'
+  $('jar').href='https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.10/BalancedKeepInventory-'+$('loader').value+'-'+v+'-0.2.10.jar'
 }
 function populate(){
   const list=versions[$('loader').value], previous=$('game').value

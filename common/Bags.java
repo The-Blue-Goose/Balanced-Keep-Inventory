@@ -39,7 +39,7 @@ public final class Bags {
     private int nextSlot;
 
     public static Bags stage(ServerPlayer p, Rules rules, ItemStack[] held) {
-        if (rules.backpackDrop.high() == 0 && rules.bundleDrop.high() == 0) return null;
+        if (rules.backpackDrop.high() == 0 && rules.bundleDrop.high() == 0 && rules.shulkerDrop.high() == 0) return null;
         Bags result = new Bags();
         Set<String> seen = new HashSet<>();
         var candidates = new ArrayList<>(Arrays.asList(held));
@@ -54,7 +54,7 @@ public final class Bags {
             if (result.nextSlot >= limit) break;
             if (bag == null || bag.getCount() != 1) continue;
             if (!rules.portable(bag)) continue;
-            int percent = (Rules.bundle(bag) ? rules.bundleDrop : rules.backpackDrop).roll();
+            int percent = rules.cargoRate(bag).roll();
             if (percent == 0) continue;
             String id = BagStorage.read(bag, BAG);
             if (!id.isEmpty() && !seen.add(id)) continue;
@@ -63,7 +63,7 @@ public final class Bags {
                 if (storage == null || storage.size() <= 0 || storage.size() > MAX_BAG_SLOTS)
                     continue;
                 int[] counts = withdrawals(storage, rules, percent);
-                result.stageCargo(p, bag, storage, counts, limit, rules.refillBags, id);
+                result.stageCargo(p, bag, storage, counts, limit, id);
             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                 warn(e);
             }
@@ -91,7 +91,6 @@ public final class Bags {
             Storage storage,
             int[] counts,
             int limit,
-            boolean refill,
             String id)
             throws ReflectiveOperationException {
         var inv = p.getInventory();
@@ -108,7 +107,6 @@ public final class Bags {
                 counts[i] -= cargo.getCount();
                 inv.setItem(nextSlot, cargo);
                 moves.add(new Move(nextSlot++, cargo, bag, i));
-                if (!refill) continue;
                 if (id.isEmpty()) {
                     id = UUID.randomUUID().toString();
                     BagStorage.mark(bag, BAG, id);
@@ -175,20 +173,29 @@ public final class Bags {
             // A route contains a UUID, a colon and a slot number from 0 to 4095.
             if (rules != null
                     && rules.enabled
-                    && rules.refillBags
                     && !rules.portable(cargo)
                     && route.length() >= ID_LENGTH + 2
                     && route.length() <= ID_LENGTH + 5
                     && route.charAt(ID_LENGTH) == ':') {
                 try {
+                    UUID.fromString(route.substring(0, ID_LENGTH));
                     slot = Integer.parseInt(route, ID_LENGTH + 1, route.length(), 10);
-                } catch (NumberFormatException malformed) {
+                } catch (IllegalArgumentException malformed) {
                     // Invalid receipts are cleared below, leaving the item in the player's
                     // inventory.
                 }
                 if (slot >= 0 && slot < MAX_BAG_SLOTS) {
                     if (index == null) index = destinations(p, rules, size);
                     target = index.get(route.substring(0, ID_LENGTH));
+                    if (target == null) {
+                        // Clear the route before dropping so picking it up cannot start a loop.
+                        BagStorage.mark(cargo, ROUTE, "");
+                        inv.removeItemNoUpdate(i);
+                        if (p.drop(cargo, false) == null) inv.setItem(i, cargo);
+                        inv.setChanged();
+                        continue;
+                    }
+                    if (!rules.refillBags) target = null;
                 }
             }
             transfer(p, i, target, slot, true);

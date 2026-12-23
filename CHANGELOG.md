@@ -1,5 +1,17 @@
 # Release notes
 
+## [0.2.10 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.10)
+
+**Keep the container and risk the contents.** In the new **Cargo** tab, set the drop rate for supported backpacks, bundles or vanilla shulker boxes independently. Set a fixed percentage like 50 or a range like 40-60. All three default to zero.
+
+- A positive rate automatically protects that type of container from BKI’s ordinary drop rules, including a conflicting Drop setting. Zero restores the saved whole-item rule under **Bags**.
+- Recovery checks your inventory and supported equipment for the original container. With refill enabled, it tries the original slot. A different bag of the same type cannot claim the items.
+- If the original container is absent, returned cargo falls at your feet once. Pick it up normally. A full or conflicting destination leaves the items loose in your inventory.
+- Modern builds support all 17 vanilla shulker boxes. Java 8 builds with shulkers use the whole-backpack rule only.
+
+Grave integrations depend on the grave returning the actual stacks with their item data. [Configuration and recovery limits](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#keep-the-backpack-and-risk-the-contents)
+
+
 ## [0.2.9 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.9)
 
 **Use 0.2.9 for Forge 1.15.2 servers.** Deferred client screen loading so the config factory can be constructed without Minecraft client classes. Added a regression check with full JVM verification. The settings and item rules are unchanged from 0.2.8.

@@ -18,7 +18,7 @@ def build(v):
  classes=target/'classes'
  shutil.rmtree(target,ignore_errors=True)
  classes.mkdir(parents=True)
- jar=target/('BalancedKeepInventory-Fabric-'+v+'-0.2.9.jar')
+ jar=target/('BalancedKeepInventory-Fabric-'+v+'-0.2.10.jar')
  meta=json.load(open(download('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json',cache/'metamc')))
  data=json.load(open(download(next(x['url'] for x in meta['versions'] if x['id']==v),cache/(v+'.json'))))
  cp=[download(data['downloads']['client']['url'],cache/(v+'.jar'))]
@@ -53,6 +53,8 @@ def build(v):
   s=re.sub(r'0x([a-f0-9]{6})\b',r'0xff\1',s)
   if not v.startswith('26.1'):
    s=s.replace('minecraft.setScreen(','minecraft.gui.setScreen(')
+  if (latest or v=='26.3') and f.name=='Bags.java':
+   s=s.replace('p.drop(cargo, false)', 'p.drop(cargo, false, net.minecraft.util.Prediction.SERVER_ONLY)')
   if (latest or v=='26.3') and f.name=='PlayerMixin.java':
    s=s.replace(',false);',',false,net.minecraft.util.Prediction.SERVER_ONLY);')
   if not latest:

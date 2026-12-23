@@ -10,7 +10,7 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.2.9'
+VERSION = '0.2.10'
 TARGETS = {
     '1.7.10':  {'Forge': 'build'},
     '1.12.2':  {'Forge': 'build'},

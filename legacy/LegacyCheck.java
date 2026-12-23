@@ -31,7 +31,7 @@ public final class LegacyCheck {
         assert editor.save();
         Legacy next=new Legacy(Legacy.read());
         for(String id:new String[]{"ThermalExpansion:Satchel","thermalexpansion:satchel",
-                "quark:seed_pouch","quark:backpack","extra:carrier"}) {
+                "quark:seed_pouch","quark:backpack","extra:carrier","minecraft:shulker_box","minecraft:blue_shulker_box"}) {
             assert next.decision(id,false,false,false,12)==1;
             next.pack="DROP";
             assert next.decision(id,true,true,false,12)==-1;

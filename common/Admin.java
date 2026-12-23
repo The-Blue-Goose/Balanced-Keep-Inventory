@@ -20,9 +20,9 @@ public class Admin {
             case "experience" -> Arrays.stream(Policy.XP.values()).map(Enum::name).toList();
             case "splitMode" -> List.of("EVEN","RANDOM");
             case "splitRounding" -> List.of("RANDOM","UP","DOWN");
-            case "backpackRule","bundleRule" -> List.of("NONE","KEEP","DROP");
+            case "backpackRule","bundleRule","shulkerRule" -> List.of("NONE","KEEP","DROP");
             case "minimumDurability" -> List.of("1","2","5","10","25","50");
-            case "backpackDropPercent","bundleDropPercent" -> List.of("0","25","40-60","50","75","100");
+            case "backpackDropPercent","bundleDropPercent","shulkerDropPercent" -> List.of("0","25","40-60","50","75","100");
             case "percent","minKeepPercent","maxKeepPercent","extraKeepPercent","wearPercent","wearCoveragePercent" -> List.of("0","10","25","50","75","100");
             default -> List.of("true","false");
         };

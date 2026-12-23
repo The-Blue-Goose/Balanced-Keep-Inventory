@@ -78,7 +78,8 @@ public final class Legacy {
     }
     public boolean portable(String id) {
         String name=id.substring(id.indexOf(':')+1);
-        return name.equals("backpack") || name.endsWith("_backpack") || name.startsWith("backpack_small")
+        return id.startsWith("minecraft:") && (name.equals("shulker_box") || name.endsWith("_shulker_box"))
+            || name.equals("backpack") || name.endsWith("_backpack") || name.startsWith("backpack_small")
             || name.equals("backpack_medium") || name.equals("backpack_large") || name.equals("rucksack")
             || name.endsWith("_rucksack") || id.startsWith("travelersbackpack:") && name.startsWith("travelers_backpack")
             || PortableItems.legacy(id) || matches(packs,id);

@@ -19,6 +19,33 @@ final class BagStorage {
     }
 
     static Bags.Storage open(ServerPlayer p, ItemStack bag) throws ReflectiveOperationException {
+        if (Rules.shulker(bag)) {
+            CompoundTag data = bag.getTagElement("BlockEntityTag");
+            if (data != null && (data.contains("LootTable") || data.contains("Items") && !data.contains("Items", 9))) return null;
+            ListTag items = data != null && data.get("Items") instanceof ListTag stored ? stored : new ListTag();
+            if (!items.isEmpty() && items.getElementType() != 10) return null;
+            var inv = new net.minecraft.world.SimpleContainer(27);
+            for (int i = 0; i < items.size(); i++) {
+                CompoundTag entry = items.getCompound(i);
+                int slot = entry.getByte("Slot") & 255;
+                ItemStack stack = ItemStack.of(entry);
+                if (!entry.contains("Slot", 1) || slot >= 27 || stack.isEmpty() || !inv.getItem(slot).isEmpty()
+                        || stack.getCount() > inv.getMaxStackSize()) return null;
+                inv.setItem(slot, stack);
+            }
+            return new PackAdapters.Local(inv) {
+                void save() {
+                    ListTag next = new ListTag();
+                    for (int i = 0; i < size(); i++) {
+                        if (get(i).isEmpty()) continue;
+                        CompoundTag entry = get(i).save(new CompoundTag());
+                        entry.putByte("Slot", (byte)i);
+                        next.add(entry);
+                    }
+                    bag.getOrCreateTagElement("BlockEntityTag").put("Items", next);
+                }
+            };
+        }
         if (!Rules.bundle(bag)) return PackAdapters.open(p, bag);
         return new Bags.Storage() {
             final ListTag items = bag.getOrCreateTag().getList("Items", 10);

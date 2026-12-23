@@ -101,6 +101,10 @@ class EditorTest {
         p.setProperty("bundleDropPercent","40-60");
         assertTrue(Editor.visible(p,"splitRounding",true));
         p.setProperty("bundleRule","DROP");
+        assertFalse(Editor.visible(p,"bundleRule",true));
+        assertTrue(Editor.visible(p,"splitRounding",true));
+        p.setProperty("bundleDropPercent","0");
+        assertTrue(Editor.visible(p,"bundleRule",true));
         assertFalse(Editor.visible(p,"splitRounding",true));
         p.setProperty("mode","DURABILITY");
         assertFalse(Editor.visible(p,"minKeepPercent",true));

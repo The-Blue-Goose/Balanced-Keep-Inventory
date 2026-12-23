@@ -183,7 +183,7 @@ public final class Slots {
                     event,
                     (Predicate<ItemStack>) (s -> r.decision(s, -1) == 1),
                     rule.getField("ALWAYS_KEEP").get(null));
-            if (r.bundleRule == Rules.Backpack.DROP
+            if (r.shulkerRule == Rules.Backpack.DROP || r.bundleRule == Rules.Backpack.DROP
                     || r.backpackRule == Rules.Backpack.DROP
                     || !r.drop.isEmpty())
                 add.invoke(
