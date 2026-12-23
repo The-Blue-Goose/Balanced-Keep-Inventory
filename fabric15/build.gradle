@@ -4,7 +4,7 @@ dependencies {
  mappings loom.officialMojangMappings()
  modImplementation 'net.fabricmc:fabric-loader:0.16.14'
 }
-version='0.2.6'
+version='0.2.7'
 group='dev.balanced'
 base.archivesName='balancedkeep-fabric15-1.15.2'
 java.toolchain.languageVersion=JavaLanguageVersion.of(17)
@@ -13,7 +13,7 @@ tasks.withType(JavaCompile).configureEach { options.release = 8 }
 def generated = layout.buildDirectory.dir('generated/port15')
 def generatePort = tasks.register('generatePort15', Exec) {
     inputs.files('../legacy/fabric15.py', '../legacy/Legacy.java', '../legacy/defaults.properties',
-        '../common/PlayerMixin.java', '../common/DurabilityTax.java', '../common/Soulbound.java')
+        '../common/PlayerMixin.java', '../common/DurabilityTax.java', '../common/Soulbound.java', '../common/ItemSplit.java')
     outputs.dir(generated)
     workingDir '..'
     commandLine 'python3', 'legacy/fabric15.py', generated.get().asFile

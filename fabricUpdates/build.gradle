@@ -1,5 +1,5 @@
 plugins { id 'fabric-loom' version '1.15.5' }
-version='0.2.6'
+version='0.2.7'
 group='dev.balanced'
 base.archivesName="BalancedKeepInventory-Fabric-${game}"
 java.toolchain.languageVersion=JavaLanguageVersion.of(21)

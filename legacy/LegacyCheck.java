@@ -16,14 +16,15 @@ public final class LegacyCheck {
         r.pack = "DROP";
         assert r.decision("example:backpack", true, true, false, 1) == -1;
         assert r.retained(30, 0, 100) == 100;
+        assert r.split.roll(new java.util.Random(1)) == 0;
         for (int percent = 0; percent <= 100; percent++) {
-            r.extra = percent;
             for (int n = 0; n <= 40; n++) {
                 int[] slots = new int[n + 2];
                 Arrays.fill(slots, 1);
                 slots[0] = -1;
                 slots[1] = 64;
-                r.allocate(slots);
+                r.split.allocate(
+                        slots, percent, false, java.util.concurrent.ThreadLocalRandom.current());
                 assert slots[0] == -1;
                 int sum = 0;
                 for (int i = 1; i < slots.length; i++) {

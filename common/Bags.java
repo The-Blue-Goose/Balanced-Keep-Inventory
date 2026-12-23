@@ -39,7 +39,7 @@ public final class Bags {
     private int nextSlot;
 
     public static Bags stage(ServerPlayer p, Rules rules, ItemStack[] held) {
-        if (rules.backpackDrop == 0 && rules.bundleDrop == 0) return null;
+        if (rules.backpackDrop.high() == 0 && rules.bundleDrop.high() == 0) return null;
         Bags result = new Bags();
         Set<String> seen = new HashSet<>();
         var candidates = new ArrayList<>(Arrays.asList(held));
@@ -53,8 +53,9 @@ public final class Bags {
         for (ItemStack bag : candidates) {
             if (result.nextSlot >= limit) break;
             if (bag == null || bag.getCount() != 1) continue;
-            int percent = Rules.bundle(bag) ? rules.bundleDrop : rules.backpackDrop;
-            if (percent == 0 || !rules.portable(bag)) continue;
+            if (!rules.portable(bag)) continue;
+            int percent = (Rules.bundle(bag) ? rules.bundleDrop : rules.backpackDrop).roll();
+            if (percent == 0) continue;
             String id = BagStorage.read(bag, BAG);
             if (!id.isEmpty() && !seen.add(id)) continue;
             try {
@@ -80,7 +81,7 @@ public final class Bags {
                     && !rules.delegated(s)
                     && BagStorage.read(s, ROUTE).isEmpty()) counts[i] = s.getCount();
         }
-        Policy.allocate(counts, percent, java.util.concurrent.ThreadLocalRandom.current());
+        rules.split.allocate(counts, percent, true, java.util.concurrent.ThreadLocalRandom.current());
         return counts;
     }
 

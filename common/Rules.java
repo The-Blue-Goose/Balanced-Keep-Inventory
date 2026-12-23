@@ -24,11 +24,19 @@ public final class Rules {
         # FULL, PARTIAL (vanilla recoverable points), NONE (normal drops), CUSTOM
         experience=PARTIAL
         percent=50
-        # Extra share of remaining standard inventory items. Range 0-100
-        extraKeepPercent=0
+        # Split only otherwise droppable items. Off keeps ordinary protections unchanged.
+        splitEnabled=false
+        # Min/max percent kept, 0-100 inclusive. Set both equal for a fixed rate.
+        minKeepPercent=50
+        maxKeepPercent=50
+        # EVEN shares proportionally by stack. RANDOM draws individual items without replacement.
+        splitMode=EVEN
+        # Round the total kept by the player UP, DOWN or RANDOM (weighted by the fraction).
+        splitRounding=RANDOM
         # NONE, KEEP, DROP
         backpackRule=NONE
         bundleRule=NONE
+        # Per kept bag, enter a drop percentage or inclusive range such as 40-60.
         backpackDropPercent=0
         bundleDropPercent=0
         refillBags=true
@@ -58,10 +66,24 @@ public final class Rules {
         """;
     enum Backpack { NONE, KEEP, DROP }
     final Backpack backpackRule, bundleRule;
-    final int backpackDrop, bundleDrop;
+    // Bags have independent loss rates. A single value keeps existing configs valid.
+    record DropRange(int low, int high) {
+        DropRange {
+            if (low < 0 || high > 100 || low > high) throw new IllegalArgumentException("Expected a bag drop rate or range from 0 to 100");
+        }
+        static DropRange parse(String value) {
+            int dash = value.indexOf('-');
+            int low = Integer.parseInt(dash < 0 ? value : value.substring(0,dash));
+            return new DropRange(low, dash < 0 ? low : Integer.parseInt(value.substring(dash+1)));
+        }
+        int roll() {
+            return low == high ? low : java.util.concurrent.ThreadLocalRandom.current().nextInt(low,high+1);
+        }
+    }
+    final DropRange backpackDrop, bundleDrop;
     final boolean refillBags;
     final Set<String> backpacks;
-    public final int extra;
+    public final ItemSplit split;
     final Path file;
     final Properties props = new Properties();
     final Mode mode;
@@ -92,7 +114,10 @@ public final class Rules {
     }
     static Properties read(Path file) throws IOException {
         Properties p = defaults();
-        try (Reader r = Files.newBufferedReader(file)) { p.load(r); }
+        Properties saved = new Properties();
+        try (Reader r = Files.newBufferedReader(file)) { saved.load(r); }
+        ItemSplit.migrate(saved);
+        p.putAll(saved);
         if (file.equals(Path.of("config","balancedkeep.properties"))) p.putIfAbsent("commandsEnabled","true");
         return p;
     }
@@ -111,11 +136,11 @@ public final class Rules {
     private Rules(Path file, Properties values) {
         this.file = file;
         props.putAll(values);
-        extra = number("extraKeepPercent");
+        split = new ItemSplit(props);
         backpackRule = Backpack.valueOf(value("backpackRule").toUpperCase(Locale.ROOT));
         bundleRule = Backpack.valueOf(value("bundleRule").toUpperCase(Locale.ROOT));
-        backpackDrop = number("backpackDropPercent");
-        bundleDrop = number("bundleDropPercent");
+        backpackDrop = DropRange.parse(value("backpackDropPercent"));
+        bundleDrop = DropRange.parse(value("bundleDropPercent"));
         refillBags = flag("refillBags");
         backpacks = entries("backpackItems");
         mode = Mode.valueOf(value("mode").toUpperCase(Locale.ROOT));

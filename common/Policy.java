@@ -29,30 +29,6 @@ public final class Policy {
         };
     }
 
-    // Shuffle only eligible slots. Carry fractional shares forward so even a
-    // bag of singletons keeps floor or ceil of the aggregate target.
-    public static void allocate(int[] counts, int percent, java.util.random.RandomGenerator rng) {
-        if (percent == 100) return;
-        if (percent == 0) {
-            java.util.Arrays.fill(counts, 0);
-            return;
-        }
-        int n = 0;
-        for (int count : counts) if (count > 0) n++;
-        if (n == 0) return;
-        int[] order = new int[n];
-        int next = 0;
-        for (int i = 0; i < counts.length; i++) if (counts[i] > 0) order[next++] = i;
-        long carry = rng.nextInt(100);
-        while (n > 0) {
-            int k = rng.nextInt(n), slot = order[k];
-            order[k] = order[--n];
-            long share = (long) counts[slot] * percent + carry;
-            counts[slot] = (int) (share / 100);
-            carry = share % 100;
-        }
-    }
-
     public static int points(int level, float progress, int next) {
         double base =
                 level < 17

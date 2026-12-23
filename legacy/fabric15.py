@@ -8,6 +8,7 @@ out.mkdir(exist_ok=True)
 shutil.copy('legacy/Legacy.java',out)
 shutil.copy('common/DurabilityTax.java',out)
 shutil.copy('common/Soulbound.java',out)
+shutil.copy('common/ItemSplit.java',out)
 shutil.copy('legacy/defaults.properties',root/'resources/balancedkeep-defaults.properties')
 s=P('common/PlayerMixin.java').read_text()
 s=s[:s.index('    @Unique private Bags')] + s[s.index('    @Unique private int balanced$floor'):]
@@ -33,8 +34,8 @@ s=s.replace('int decision = rules.decision(s,i);','''if (s.isEmpty() || rules.va
                 item instanceof net.minecraft.world.item.TridentItem || item instanceof net.minecraft.world.item.ShieldItem ||
                 item instanceof net.minecraft.world.item.CrossbowItem || item instanceof net.minecraft.world.item.FlintAndSteelItem;
             int decision=rules.decision(id,s.isDamageableItem(),tool,armor,i);''')
-s=s.replace('Policy.allocate(shares,rules.extra,java.util.concurrent.ThreadLocalRandom.current())','rules.allocate(shares)').replace('int points = Policy.points','balanced$points = rules.retained').replace('        balanced$points = Policy.retained(rules.xp,balanced$level,points,rules.percent);','').replace('rules.xp != Policy.XP.NONE','!rules.xp.equals("NONE")')
-for token in ('rules.decision(', 'rules.allocate(', 'rules.retained(', 'rules.portable(', 'Soulbound.matches('):
+s=s.replace('var rng =','java.util.Random rng =').replace('int points = Policy.points','balanced$points = rules.retained').replace('        balanced$points = Policy.retained(rules.xp,balanced$level,points,rules.percent);','').replace('rules.xp != Policy.XP.NONE','!rules.xp.equals("NONE")')
+for token in ('rules.decision(', 'rules.split.allocate(', 'rules.retained(', 'rules.portable(', 'Soulbound.matches('):
     if token not in s:
         raise ValueError(f'Missing Fabric 1.15 adaptation: {token}')
 (out/'PlayerMixin.java').write_text(s.replace('.isDeadOrDying()', '.getHealth() <= 0'))

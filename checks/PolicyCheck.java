@@ -23,17 +23,18 @@ public class PolicyCheck {
         assert retained(XP.CUSTOM, 30, 1395, 50) == 697;
         assert retained(XP.FULL, 30, 1395, 50) == 1395;
         Random rng = new Random(311);
+        ItemSplit split = SharedCheck.split("EVEN", "RANDOM");
         int[] sparse = new int[4096];
         sparse[0] = Integer.MAX_VALUE;
         sparse[4095] = 1;
-        allocate(sparse, 50, rng);
+        split.allocate(sparse, 50, false, rng);
         assert Arrays.stream(sparse).asLongStream().sum() == 1073741824L;
         assert sparse[4095] == 0 || sparse[4095] == 1;
         for (int percent = 0; percent <= 100; percent++) {
             for (int size = 0; size <= 41; size++) {
                 int[] original = rng.ints(size, 0, 65).toArray();
                 int[] kept = original.clone();
-                allocate(kept, percent, rng);
+                split.allocate(kept, percent, false, rng);
                 int target = Arrays.stream(original).sum() * percent;
                 int actual = Arrays.stream(kept).sum();
                 assert actual == target / 100 || actual == (target + 99) / 100;

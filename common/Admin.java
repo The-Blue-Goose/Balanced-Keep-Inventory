@@ -18,9 +18,12 @@ public class Admin {
             case "soulboundEnchantments" -> List.of("*:soulbound,*:soul_bound","-");
             case "mode" -> Arrays.stream(Policy.Mode.values()).map(Enum::name).toList();
             case "experience" -> Arrays.stream(Policy.XP.values()).map(Enum::name).toList();
+            case "splitMode" -> List.of("EVEN","RANDOM");
+            case "splitRounding" -> List.of("RANDOM","UP","DOWN");
             case "backpackRule","bundleRule" -> List.of("NONE","KEEP","DROP");
             case "minimumDurability" -> List.of("1","2","5","10","25","50");
-            case "backpackDropPercent","bundleDropPercent","percent","extraKeepPercent","wearPercent","wearCoveragePercent" -> List.of("0","10","25","50","75","100");
+            case "backpackDropPercent","bundleDropPercent" -> List.of("0","25","40-60","50","75","100");
+            case "percent","minKeepPercent","maxKeepPercent","extraKeepPercent","wearPercent","wearCoveragePercent" -> List.of("0","10","25","50","75","100");
             default -> List.of("true","false");
         };
     }
@@ -63,7 +66,9 @@ public class Admin {
                 .executes(c->run(c.getSource(),op,StringArgumentType.getString(c,"id")))));
         }
         var set = literal("set");
-        for (String key : Rules.defaults().stringPropertyNames()) {
+        var keys = new TreeSet<>(Rules.defaults().stringPropertyNames());
+        keys.add("extraKeepPercent"); // Compatibility with existing pack scripts.
+        for (String key : keys) {
             boolean list = key.endsWith("Items") || key.startsWith("always") || key.equals("itemWhitelist");
             set.then(literal(key).then(argument("value",StringArgumentType.greedyString())
                 .suggests((c,b)->list ? SharedSuggestionProvider.suggestResource(BuiltInRegistries.ITEM.keySet(),b)
@@ -95,6 +100,14 @@ public class Admin {
                         if (key.equals("alwaysKeep") ? op.equals("keep") : op.equals("drop")) ids.add(value);
                         next.setProperty(key,String.join(",",ids));
                     }
+                } else if (op.equals("extraKeepPercent")) {
+                    int fixed = Integer.parseInt(value);
+                    if (fixed < 0 || fixed > 100) throw new IllegalArgumentException("Expected 0–100");
+                    next.setProperty("splitEnabled", Boolean.toString(fixed > 0));
+                    if (fixed > 0) {
+                        next.setProperty("minKeepPercent", value);
+                        next.setProperty("maxKeepPercent", value);
+                    }
                 } else next.setProperty(op,value.equals("-") ? "" : value);
                 Rules.save(r.file,next);
                 Rules.reload(server);
@@ -102,7 +115,7 @@ public class Admin {
             var active = Rules.get(server);
             boolean vanilla = server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY);
             source.sendSuccess(()->Component.literal("Balanced Keep Inventory "+op+" "+value+
-                " | enabled="+active.enabled+" | "+active.mode+" + "+active.extra+"% | XP "+active.xp+
+                " | enabled="+active.enabled+" | "+active.mode+" | split="+active.split.description()+" | XP "+active.xp+
                 " | backpacks="+active.backpackRule+" | accessories="+active.accessories+
                 (vanilla ? " | Overridden by vanilla keepInventory" : "")),false);
             return 1;

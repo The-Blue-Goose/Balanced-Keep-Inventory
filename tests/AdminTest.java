@@ -50,7 +50,14 @@ class AdminTest {
             assertTrue(disabled.getCompletionSuggestions(disabled.parse("",op)).join().isEmpty());
             for (String name:names)
                 assertThrows(CommandSyntaxException.class,()->disabled.execute(name+" reload",op));
-            assertEquals(50,Rules.get(server).extra);
+            assertEquals(50,Rules.get(server).split.roll(new java.util.Random()));
+            assertEquals(1,d.execute("keepinv set minKeepPercent 40",op));
+            assertEquals(1,d.execute("keepinv set maxKeepPercent 60",op));
+            assertEquals(1,d.execute("keepinv set splitMode RANDOM",op));
+            assertEquals(1,d.execute("keepinv set splitRounding DOWN",op));
+            assertEquals("40-60% RANDOM DOWN",Rules.get(server).split.description());
+            assertEquals(0,d.execute("keepinv set minKeepPercent 61",op));
+            assertEquals("40-60% RANDOM DOWN",Rules.get(server).split.description());
         } finally { Files.writeString(file,previous); }
     }
 }

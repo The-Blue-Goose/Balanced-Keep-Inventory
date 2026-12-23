@@ -1,5 +1,20 @@
 # Release notes
 
+## [0.2.7 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.7)
+
+**Split extra items is off by default.** Turn it on in **Split** to keep 50% of the items left after gear and other protections. Existing `extraKeepPercent` settings and commands still work.
+
+- **Minimum kept %** and **Maximum kept %** start at 50. Match them for a fixed percentage, or set them to 40 and 60 to roll once per death.
+- **Even** keeps a proportional share of each stack. **Random** draws individual items without replacement. At 50% of 64 dirt and two diamonds, Even keeps 32 dirt and one diamond. Random can keep zero, one or both diamonds while still keeping 33 items.
+- **Round kept total** applies once per inventory or bag. Up favors the player, Down favors the grave, and Random uses the fractional remainder as the chance to round up.
+- Supported backpacks and bundles accept a fixed **drop** percentage or a range such as `40-60` per bag. Partial drops use the same distribution and rounding controls.
+- The editor hides settings that have no effect and explains each option on hover. Java 8 editions use the config file for inventory splits. No new dependencies.
+
+Verified all 29 packages and tested 100 simulated deaths on Forge 1.20.1 with Corpse and Ensorcellation, including both Soulbound permanence settings. The Forge development server now loads BKI’s mixins explicitly.
+
+[Try the inventory preview](https://the-blue-goose.github.io/Balanced-Keep-Inventory/) · [Settings and downloads](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#split-extra-items)
+
+
 ## [0.2.6 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.6)
 
 **Less work during play and simpler builds.** Existing config files and presets continue to work. No new runtime dependencies.

@@ -50,19 +50,33 @@ function inventoryRow(id, equipment) {
 }
 const kept = inventoryRow('kept', gear)
 const dropped = inventoryRow('dropped', [])
-function preview() {
+// Slider steps produce whole units for all four example stacks.
+function preview(random = false) {
   const percent = Number($('share').value)
-  let retained = 0
+  const retained = total * percent / 100
+  let needed = retained, remaining = total
   cargo.forEach(([, amount], i) => {
-    const n = amount * percent / 100
-    retained += n
+    let n = amount * percent / 100
+    if (random) {
+      n = 0
+      for (let j = 0; j < amount; j++) {
+        if (Math.random() * remaining < needed) { n++; needed-- }
+        remaining--
+      }
+    }
     kept[i](n)
     dropped[i](amount - n)
   })
+  $('split-demo').hidden = percent === 0 || percent === 100
+  $('even').setAttribute('aria-pressed',String(!random))
+  $('random').setAttribute('aria-pressed',String(random))
+  $('random').textContent = random ? 'Roll again' : 'Try random'
   $('value').textContent = percent+'%'
   $('explain').textContent = 'You keep your gear and '+retained+' of '+total+' other items.'
 }
-$('share').oninput = preview
+$('share').oninput = () => preview()
+$('even').onclick = () => preview()
+$('random').onclick = () => preview(true)
 $('reset').onclick = () => { $('share').value=0; preview() }
 preview()
 
@@ -95,7 +109,6 @@ const integrations = [
  ['soul','Soulbound · Up','soulbound','Reviewed','Fabric 1.20.1 · soulbound:soulbound. The mod controls return and level loss.'],
  ['soul','Soulbound Enchantment · awildhooman','awildhooman-soulbound-enchantment','Reviewed','Fabric 1.21.1 · soulbound:soulbound'],
  ['soul','Soulbound Enchantment · lullaby','ly-soulbound-enchantment','Reviewed','Fabric 1.21.1 · soulbound_enchantment:soulbound'],
- ['soul','Enchantment Solution','https://www.spigotmc.org/resources/enchantment-solution.59556/','Unsupported','Spigot plugin. BKI cannot read plugin-only enchantments.']
 ]
 for (const [groups,title,slug,status,note] of integrations) {
   const a=document.createElement('a')
@@ -121,7 +134,7 @@ function target(){
   const v=$('game').value
   const java=v.startsWith('26.')?25:v.startsWith('1.21.')?21:['1.19.2','1.20.1'].includes(v)?17:8
   $('runtime').textContent='Java '+java+' · '+$('loader').value+' · Minecraft '+v
-  $('jar').href='https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-'+$('loader').value+'-'+v+'-0.2.6.jar'
+  $('jar').href='https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.7/BalancedKeepInventory-'+$('loader').value+'-'+v+'-0.2.7.jar'
 }
 function populate(){
   const list=versions[$('loader').value], previous=$('game').value

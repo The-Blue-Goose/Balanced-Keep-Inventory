@@ -12,19 +12,23 @@ public final class Editor extends Panel {
     private record Row(String key,String name,String help,String... options) {}
     private static Row flag(String k,String n,String help) { return new Row(k,n,help,"true","false"); }
     private static final String IDS = "Comma-separated item IDs, namespace:* or #tags. Use Pick to browse items.";
-    private static final String[] TABS = {"Death","Slots","Gear","Items","Tax","Bags"};
+    private static final int SPLIT_TAB=1, BAGS_TAB=6;
+    private static final String[] TABS = {"Death","Split","Slots","Gear","Items","Tax","Bags"};
     private static final Row[][] PAGES = {
         {
             flag("enabled","Enabled","Leave the vanilla keepInventory gamerule off for these rules to apply."),
             new Row("mode","Keep items","Specific uses both keep lists under Items. Durability protects damageable gear.",
                 "ALL","DURABILITY","TOOLS_ARMOR","TOOLS","ARMOR","SPECIFIC","NONE"),
-            new Row("extraKeepPercent","Keep other items %","Share of remaining inventory items. For example, 50 keeps 32 out of 64 blocks."),
             new Row("experience","Experience","Partial keeps seven points per level, capped at 100. None leaves normal XP drops.",
                 "FULL","PARTIAL","NONE","CUSTOM"),
             new Row("percent","Custom XP %","Only applies to Custom experience. Unretained points are lost.")
         },{
-            new Row("backpackRule","Backpacks","None uses ordinary rules. Drop overrides accessory protection and the extra percentage.",
-                "NONE","KEEP","DROP"),
+            flag("splitEnabled","Split extra items","Off drops ordinary items after gear and slot protections. On keeps a percentage of those items."),
+            new Row("minKeepPercent","Minimum kept %","Lowest share the player keeps. Set both limits to the same value for a fixed percentage every death."),
+            new Row("maxKeepPercent","Maximum kept %","Highest share kept. Roll once per death between the limits, including both ends. Match the minimum for a fixed rate."),
+            new Row("splitMode","Choose items","Even takes the same share of each stack. Random draws individual items from the whole pool. Also applies to partial bag drops.","EVEN","RANDOM"),
+            new Row("splitRounding","Round kept total","Up gives the player the extra item. Down leaves it behind. Random uses the fraction as the chance to round up. Applies per inventory or bag.","RANDOM","UP","DOWN")
+        },{
             flag("keepAccessories","Equipped accessories","Protect supported modded slots. Off applies normal item rules."),
             flag("keepHotbar","Hotbar","Always protect the nine hotbar slots."),
             flag("keepOffhand","Offhand","Always protect the item in your offhand."),
@@ -47,16 +51,28 @@ public final class Editor extends Panel {
             flag("protectFromBreaking","Protect from breaking","Off allows the tax to destroy gear. On respects the remaining uses below."),
             new Row("minimumDurability","Minimum durability","Minimum remaining uses, at least 1. Gear below this limit stays unchanged.")
         },{
+            new Row("backpackRule","Backpacks","None uses ordinary rules. Drop overrides accessory protection and the extra percentage.",
+                "NONE","KEEP","DROP"),
             new Row("bundleRule","Bundles","None follows ordinary rules. Keep or Drop overrides them.","NONE","KEEP","DROP"),
-            new Row("backpackDropPercent","Pack contents drop %","Kept packs in supported slots. Zero preserves all cargo. Set Backpacks under Slots."),
-            new Row("bundleDropPercent","Bundle contents drop %","Kept bundles only. Zero preserves everything inside."),
+            new Row("backpackDropPercent","Pack contents drop %","Kept backpack cargo lost. Use 50 for a fixed rate or 40-60 to roll per bag. Zero preserves all. Choose distribution and rounding under Split."),
+            new Row("bundleDropPercent","Bundle contents drop %","Kept bundle contents lost. Use 50 for a fixed rate or 40-60 to roll per bundle. Zero preserves all. Choose distribution and rounding under Split."),
             flag("refillBags","Refill on recovery","Route recovered cargo into its original bag if it fits. Works with pickups and graves.")
         }
     };
-    private final Map<String,AbstractWidget> taxControls = new HashMap<>();
+    private final Map<String,AbstractWidget> dynamicControls = new HashMap<>();
     private static boolean positive(String value) {
         try { return Integer.parseInt(value.trim()) > 0; }
         catch (NumberFormatException e) { return false; }
+    }
+    private static boolean bagRate(String key) {
+        return key.equals("backpackDropPercent") || key.equals("bundleDropPercent");
+    }
+    private static boolean activeBag(Properties p,String key,boolean global,boolean partial) {
+        if (!visible(p,key,global)) return false;
+        try {
+            var range=Rules.DropRange.parse(p.getProperty(key).trim());
+            return range.high()>0 && (!partial || range.low()<100);
+        } catch (IllegalArgumentException invalid) { return false; }
     }
     static boolean visible(Properties p,String key,boolean global) {
         if (key.equals("commandsEnabled")) return global;
@@ -64,15 +80,21 @@ public final class Editor extends Panel {
         if (!Boolean.parseBoolean(p.getProperty("enabled").trim())) return false;
         String mode=p.getProperty("mode").trim().toUpperCase(Locale.ROOT);
         return switch (key) {
+            case "splitEnabled" -> !mode.equals("ALL");
+            case "minKeepPercent","maxKeepPercent" -> !mode.equals("ALL") && Boolean.parseBoolean(p.getProperty("splitEnabled").trim());
+            case "splitMode","splitRounding" -> activeBag(p,"backpackDropPercent",global,true)
+                || activeBag(p,"bundleDropPercent",global,true)
+                || (visible(p,"minKeepPercent",global) && positive(p.getProperty("maxKeepPercent"))
+                    && !p.getProperty("minKeepPercent").trim().equals("100"));
             case "percent" -> p.getProperty("experience").trim().equalsIgnoreCase("CUSTOM");
             case "backpackDropPercent" -> !p.getProperty("backpackRule").equalsIgnoreCase("DROP");
             case "bundleDropPercent" -> !p.getProperty("bundleRule").equalsIgnoreCase("DROP");
-            case "refillBags" -> visible(p,"backpackDropPercent",global) && positive(p.getProperty("backpackDropPercent"))
-                || visible(p,"bundleDropPercent",global) && positive(p.getProperty("bundleDropPercent"));
-            case "backpackItems" -> positive(p.getProperty("backpackDropPercent")) || !p.getProperty("backpackRule").trim().equalsIgnoreCase("NONE");
+            case "refillBags" -> activeBag(p,"backpackDropPercent",global,false)
+                || activeBag(p,"bundleDropPercent",global,false);
+            case "backpackItems" -> activeBag(p,"backpackDropPercent",global,false) || !p.getProperty("backpackRule").trim().equalsIgnoreCase("NONE");
             case "toolItems" -> mode.equals("TOOLS") || mode.equals("TOOLS_ARMOR");
             case "armorItems" -> mode.equals("ARMOR") || mode.equals("TOOLS_ARMOR");
-            case "extraKeepPercent","keepAccessories","keepHotbar","keepOffhand","keepWornArmor",
+            case "keepAccessories","keepHotbar","keepOffhand","keepWornArmor",
                  "alwaysKeep","itemWhitelist" -> !mode.equals("ALL");
             case "wearCoveragePercent" -> positive(p.getProperty("wearPercent"));
             case "protectFromBreaking","minimumDurability" -> positive(p.getProperty("wearPercent"))
@@ -83,9 +105,17 @@ public final class Editor extends Panel {
     }
     private boolean shown(Row row) { return visible(draft,row.key,server==null); }
 
-    // Tax controls form a suffix. Toggle them in place so typing never loses focus.
-    private void updateTax() {
-        taxControls.forEach((key,control)->control.visible=visible(draft,key,server==null));
+    // Numeric inputs only change the visibility of the rows below them. Do not rebuild
+    // the screen on each keystroke or the field would lose focus and cursor position.
+    private static boolean dynamic(String key) {
+        return switch (key) {
+            case "splitMode","splitRounding","refillBags","wearCoveragePercent",
+                 "protectFromBreaking","minimumDurability" -> true;
+            default -> false;
+        };
+    }
+    private void updateVisibility() {
+        dynamicControls.forEach((key,control)->control.visible=visible(draft,key,server==null));
     }
 
     private final Screen parent;
@@ -104,6 +134,8 @@ public final class Editor extends Panel {
     }
     private static String label(String v) {
         return switch(v) {
+            case "UP" -> "Up (player)";
+            case "DOWN" -> "Down (grave)";
             case "true" -> "On";
             case "false" -> "Off";
             case "TOOLS_ARMOR" -> "Tools + armor";
@@ -111,7 +143,7 @@ public final class Editor extends Panel {
         };
     }
     @Override protected void init() {
-        taxControls.clear();
+        dynamicControls.clear();
         clearWidgets();
         setFocused(null);
         int x = width/2;
@@ -127,14 +159,18 @@ public final class Editor extends Panel {
         button(x-146,top+198,92,"Cancel",b->onClose());
         if (draft == null) return;
         for (int t=0;t<TABS.length;t++) {
-            if (Arrays.stream(PAGES[t]).noneMatch(this::shown)) continue;
+            if (Arrays.stream(PAGES[t]).noneMatch(this::shown) && !(t==SPLIT_TAB && page==BAGS_TAB)) continue;
             int index=t;
-            button(x-146+49*t,top+31,46,TABS[t],b->{page=index;init();}).active=t!=page;
+            Button tab=button(x-146+42*t,top+31,40,TABS[t],b->{page=index;init();});
+            tab.active=t!=page;
+            // ALL mode still needs Split when a partial bag drop is configured.
+            if (t==SPLIT_TAB && page==BAGS_TAB && !visible(draft,"splitEnabled",server==null))
+                dynamicControls.put("splitMode",tab);
         }
         int y=top+58;
         for (Row row : PAGES[page]) {
             String key=row.key;
-            if (page!=4 && !key.equals("refillBags") && !shown(row)) continue;
+            if (!dynamic(key) && !shown(row)) continue;
             String value=draft.getProperty(key).trim();
             AbstractWidget widget;
             if (row.options.length>0) {
@@ -144,9 +180,9 @@ public final class Editor extends Panel {
                     while (i<row.options.length && !row.options[i].equalsIgnoreCase(old)) i++;
                     String next=row.options[i==row.options.length?0:(i+1)%row.options.length];
                     draft.setProperty(key,next);
-                    if (page==4) {
+                    if (dynamic(key)) {
                         b.setMessage(Component.literal(label(next)));
-                        updateTax();
+                        updateVisibility();
                     } else init();
                 });
             } else {
@@ -159,20 +195,20 @@ public final class Editor extends Panel {
                         field.setValue(text);
                         draft.setProperty(key,text);
                     })));
-                field.setMaxLength(Math.max(value.length(),minimum?10:number?3:65535));
+                field.setMaxLength(Math.max(value.length(),minimum?10:bagRate(key)?7:number?3:65535));
                 field.setValue(value);
-                if (number) field.setFilter(s->s.matches("[0-9]*"));
+                if (number) field.setFilter(s->s.matches(bagRate(key)?"[0-9]{0,3}(-[0-9]{0,3})?":"[0-9]*"));
                 field.setResponder(s->{
                     draft.setProperty(key,s);
-                    if (page>=4) updateTax();
+                    updateVisibility();
                 });
                 widget=addRenderableWidget(field);
             }
-            if (page==4 || key.equals("refillBags")) taxControls.put(key,widget);
+            if (dynamic(key)) dynamicControls.put(key,widget);
             widget.setTooltip(Tooltip.create(Component.literal(row.help)));
             y+=24;
         }
-        updateTax();
+        updateVisibility();
         button(x-48,top+198,96,"Reset page",b->{
             Properties defaults=Rules.defaults();
             for (Row r:PAGES[page]) {
@@ -194,10 +230,27 @@ public final class Editor extends Panel {
                 boolean minimum=row.key.equals("minimumDurability");
                 if (!minimum && !row.key.endsWith("Percent") && !row.key.equals("percent")) continue;
                 try {
+                    if (bagRate(row.key)) {
+                        Rules.DropRange.parse(draft.getProperty(row.key).trim());
+                        continue;
+                    }
                     int n=Integer.parseInt(draft.getProperty(row.key).trim());
                     if (minimum ? n>=1 : n>=0 && n<=100) continue;
-                } catch (NumberFormatException ignored) {}
+                } catch (IllegalArgumentException ignored) {}
                 draft.setProperty(row.key,original.getProperty(row.key));
+            }
+            int min=Integer.parseInt(draft.getProperty("minKeepPercent").trim());
+            int max=Integer.parseInt(draft.getProperty("maxKeepPercent").trim());
+            if (min > max) {
+                if (visible(draft,"minKeepPercent",server==null)) {
+                    error="Split: minimum kept % exceeds maximum.";return;
+                }
+                for (String key:List.of("minKeepPercent","maxKeepPercent"))
+                    draft.setProperty(key,original.getProperty(key));
+            }
+            for (String key:List.of("backpackDropPercent","bundleDropPercent")) {
+                try { Rules.DropRange.parse(draft.getProperty(key).trim()); }
+                catch (IllegalArgumentException invalid) { error="Bags: use 0–100 or a range like 40-60."; return; }
             }
             Rules.save(file,draft);
             if (server!=null) server.execute(()->{

@@ -9,7 +9,8 @@ public final class Legacy {
     public static final Legacy INSTANCE = new Legacy();
     public boolean enabled;
     public String mode,xp,pack;
-    public int percent,extra,wear,wearCoverage,wearFloor;
+    public ItemSplit split;
+    public int percent,wear,wearCoverage,wearFloor;
     public boolean pvp,vanishing,hotbar,worn,hand;
     public Set<String> soulbound;
     private Set<String> keep,whitelist,drop,tools,armor,packs;
@@ -23,11 +24,15 @@ public final class Legacy {
             if (Files.notExists(path)) try(InputStream in=Legacy.class.getResourceAsStream("/balancedkeep-defaults.properties")) {
                 Files.copy(in,path);
             }
-            try(Reader reader=Files.newBufferedReader(path)) { config.load(reader); }
+            Properties saved = new Properties();
+            try(Reader reader=Files.newBufferedReader(path)) { saved.load(reader); }
+            ItemSplit.migrate(saved);
+            config.putAll(saved);
+            split = new ItemSplit(config);
             mode=option("mode","ALL DURABILITY TOOLS_ARMOR TOOLS ARMOR SPECIFIC NONE");
             xp=option("experience","PARTIAL FULL NONE CUSTOM");
             pack=option("backpackRule","KEEP DROP NONE");
-            percent=num("percent"); extra=num("extraKeepPercent"); wear=num("wearPercent");
+            percent=num("percent"); wear=num("wearPercent");
             wearCoverage = num("wearCoveragePercent");
             int floor = Integer.parseInt(config.getProperty("minimumDurability").trim());
             if (floor < 1) throw new IllegalArgumentException("minimumDurability");
@@ -93,16 +98,7 @@ public final class Legacy {
         return l<17?l*(l+6d):l<32?2.5*l*l-40.5*l+360:4.5*l*l-162.5*l+2220;
     }
     public void allocate(int[] counts) {
-        if(extra==100) return;
-        if(extra==0) { for(int i=0;i<counts.length;i++) if(counts[i]>0) counts[i]=0;return; }
-        Random rng=java.util.concurrent.ThreadLocalRandom.current();
-        int[] slots=new int[counts.length];int n=0;
-        for(int i=0;i<slots.length;i++) if(counts[i]>0) slots[n++]=i;
-        long carry=rng.nextInt(100);
-        while(n>0) {
-            int k=rng.nextInt(n),slot=slots[k];slots[k]=slots[--n];
-            long share=(long)counts[slot]*extra+carry;
-            counts[slot]=(int)(share/100);carry=share%100;
-        }
+        Random rng = java.util.concurrent.ThreadLocalRandom.current();
+        split.allocate(counts, split.roll(rng), false, rng);
     }
 }

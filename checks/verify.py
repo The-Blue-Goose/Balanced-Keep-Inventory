@@ -10,7 +10,7 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.2.6'
+VERSION = '0.2.7'
 TARGETS = {
     '1.7.10':  {'Forge': 'build'},
     '1.12.2':  {'Forge': 'build'},
@@ -47,6 +47,9 @@ def check(jar, loader, version, java, tmp):
         else:
             info = z.read(next(n for n in files if n.endswith('mods.toml'))).decode()
             assert 'modId="balancedkeep"' in info and f'[{version}]' in info
+        assert 'dev/balanced/ItemSplit.class' in classes
+        if not legacy and (loader == 'Forge' or loader == 'NeoForge' and version == '1.20.1'):
+            assert b'MixinConfigs: balanced.mixins.json' in z.read('META-INF/MANIFEST.MF')
         if legacy and loader=='Forge':
             assert 'dev/balanced/Balanced.class' in classes
         else:

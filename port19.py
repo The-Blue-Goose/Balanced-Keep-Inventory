@@ -30,4 +30,17 @@ for source in Path("common").glob("*.java"):
     text = re.sub(r'Button.builder\((.*),(press|action)\).bounds\(x,y,w,20\).build\(\)',
                   r'new Button(x,y,w,20,\1,\2)', text)
     text = re.sub(r'^.*(?:setTooltip|setHint|setInitialFocus)\(.*$', '', text, flags=re.M)
+    if source.name == "Editor.java":
+        # 1.19 has screen-level tooltips but no AbstractWidget.setTooltip.
+        text = text.replace("        super.render(g,mx,my,delta);", """        super.render(g,mx,my,delta);
+        if (draft == null) return;
+        int rowY=top+58;
+        for (Row row : PAGES[page]) {
+            if (!shown(row)) continue;
+            if (mx >= x-146 && mx <= x+146 && my >= rowY && my < rowY+20) {
+                renderTooltip(g,font.split(Component.literal(row.help),Math.min(210,width/2-20)),mx,my);
+                break;
+            }
+            rowY+=24;
+        }""")
     (OUTPUT / source.name).write_text(text)

@@ -76,12 +76,13 @@ class DeathTest {
         verify(fresh,times(1)).giveExperiencePoints(100);
     }
     @Test void allocation() {
+        ItemSplit split = new ItemSplit(Rules.defaults());
         Random rng = new Random(234);
         for (int pct=0;pct<=100;pct++) {
             for (int trial=0;trial<100;trial++) {
                 int[] base=rng.ints(rng.nextInt(42),0,65).toArray();
                 int[] kept=base.clone();
-                Policy.allocate(kept,pct,rng);
+                split.allocate(kept,pct,false,rng);
                 int target=Arrays.stream(base).sum()*pct;
                 int total=Arrays.stream(kept).sum();
                 assertTrue(total==target/100 || total==(target+99)/100);
@@ -89,17 +90,17 @@ class DeathTest {
             }
         }
         int[] singles=new int[40]; Arrays.fill(singles,1);
-        Policy.allocate(singles,50,rng);
+        split.allocate(singles,50,false,rng);
         assertEquals(20,Arrays.stream(singles).sum());
         int[] huge={Integer.MAX_VALUE};
-        Policy.allocate(huge,50,rng);
+        split.allocate(huge,50,false,rng);
         assertTrue(huge[0]==1073741823 || huge[0]==1073741824);
     }
 
     @Test void backpacksAndValidation(@TempDir Path dir) throws Exception {
         Path config=dir.resolve("world.properties");
         Properties p=Rules.defaults();
-        assertEquals("0",p.getProperty("extraKeepPercent"));
+        assertEquals("false",p.getProperty("splitEnabled"));
         assertEquals("NONE",p.getProperty("backpackRule"));
         assertTrue(Rules.packName("netherite_backpack"));
         assertFalse(Rules.packName("backpack_upgrade"));
@@ -111,18 +112,31 @@ class DeathTest {
         p.setProperty("backpackRule","KEEP");
         assertEquals(1,Rules.save(config,p).decision(bag,0));
         p.setProperty("backpackRule","DROP");
-        p.setProperty("extraKeepPercent","100");
+        p.setProperty("splitEnabled","true");
+        p.setProperty("maxKeepPercent","100");
         p.setProperty("mode","ALL");
         r=Rules.save(config,p);
         assertEquals(-1,r.decision(bag,-1));
         assertEquals(-1,r.decision(bag,0));
         String previous=Files.readString(config);
         for (String bad:List.of("-1","101","12.5","","x")) {
-            p.setProperty("extraKeepPercent",bad);
+            p.setProperty("maxKeepPercent",bad);
             assertThrows(IllegalArgumentException.class,()->Rules.save(config,p));
             assertEquals(previous,Files.readString(config));
         }
         assertEquals("DROP",Rules.read(config).getProperty("backpackRule"));
+    }
+
+    @Test void migrateExistingSplits(@TempDir Path dir) throws Exception {
+        var file=dir.resolve("balancedkeep.properties");
+        for (int pct:List.of(0,1,40,50,99,100)) {
+            Files.writeString(file,"extraKeepPercent="+pct+"\n");
+            var settings=Rules.read(file);
+            assertFalse(settings.containsKey("extraKeepPercent"));
+            var config=Rules.save(file,settings);
+            assertEquals(pct,config.split.roll(new Random(2)));
+            assertEquals(pct==0?"50":Integer.toString(pct),settings.getProperty("minKeepPercent"));
+        }
     }
 
     @Test void splitCancelAndRespawn(@TempDir Path dir) throws Exception {
@@ -315,8 +329,18 @@ class DeathTest {
         assertEquals(64,total(p,bag));
         assertEquals(32,inv.getItem(0).getCount());
         assertEquals("",BagStorage.read(inv.getItem(0),Bags.ROUTE));
-        props.setProperty("bundleDropPercent","101");
-        assertThrows(IllegalArgumentException.class,()->Rules.save(file,props));
+        props.setProperty("bundleDropPercent","40-60");
+        var range=Rules.save(file,props).bundleDrop;
+        assertEquals(40,range.low());
+        assertEquals(60,range.high());
+        for (int i=0;i<100;i++) {
+            int rate=range.roll();
+            assertTrue(rate>=40 && rate<=60);
+        }
+        for(String bad:List.of("101", "60-40", "-1", "4-", "0-101", "2-3-4")) {
+            props.setProperty("bundleDropPercent",bad);
+            assertThrows(IllegalArgumentException.class,()->Rules.save(file,props));
+        }
     }
     private int total(ServerPlayer p,ItemStack bag) throws Exception {
         var storage=BagStorage.open(p,bag);
@@ -328,7 +352,9 @@ class DeathTest {
     @Test void delegateOnlyAppliedEnchantments(@TempDir Path dir) throws Exception {
         Properties config=Rules.defaults();
         config.setProperty("mode","ALL");
-        config.setProperty("extraKeepPercent","100");
+        config.setProperty("splitEnabled","true");
+        config.setProperty("minKeepPercent","100");
+        config.setProperty("maxKeepPercent","100");
         config.setProperty("wearPercent","100");
         config.setProperty("soulboundEnchantments","*:soulbound,minecraft:unbreaking");
         // The 1.21 test holder has a registry key only. Avoid resolving the unrelated curse effect.

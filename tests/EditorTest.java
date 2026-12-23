@@ -26,13 +26,20 @@ class EditorTest {
         Path file=Rules.path(null);
         Files.writeString(file,Rules.DEFAULTS);
         screen.init();
+        click(screen,"Split");
+        assertFalse(screen.children().stream().anyMatch(EditBox.class::isInstance));
+        click(screen,"Off");
         EditBox pct=screen.children().stream().filter(EditBox.class::isInstance)
             .map(EditBox.class::cast).findFirst().orElseThrow();
         pct.setValue("101");
         click(screen,"Save");
-        assertEquals("0",Rules.read(file).getProperty("extraKeepPercent"));
-        pct.setValue("50");
-        click(screen,"Slots");
+        assertEquals("false",Rules.read(file).getProperty("splitEnabled"));
+        pct.setValue("51");
+        click(screen,"Save");
+        assertEquals("false",Rules.read(file).getProperty("splitEnabled"));
+        pct.setValue("40");
+        click(screen,"Even");
+        click(screen,"Bags");
         click(screen,"None");
         click(screen,"Items");
         click(screen,"On");
@@ -72,7 +79,9 @@ class EditorTest {
         assertEquals("50",Rules.read(file).getProperty("wearCoveragePercent"));
         assertEquals("minecraft:apple",Rules.read(file).getProperty("alwaysKeep"));
         assertEquals("false",Rules.read(file).getProperty("commandsEnabled"));
-        assertEquals("50",Rules.read(file).getProperty("extraKeepPercent"));
+        assertEquals("40",Rules.read(file).getProperty("minKeepPercent"));
+        assertEquals("50",Rules.read(file).getProperty("maxKeepPercent"));
+        assertEquals("RANDOM",Rules.read(file).getProperty("splitMode"));
         assertEquals("KEEP",Rules.read(file).getProperty("backpackRule"));
         Files.writeString(file,Rules.DEFAULTS);
     }
@@ -87,7 +96,20 @@ class EditorTest {
         for(String k:java.util.List.of("percent","toolItems","armorItems","backpackItems"))
             assertTrue(Editor.visible(p,k,true));
         p.setProperty("mode","ALL");
-        assertFalse(Editor.visible(p,"extraKeepPercent",true));
+        assertFalse(Editor.visible(p,"splitEnabled",true));
+        assertFalse(Editor.visible(p,"splitMode",true));
+        p.setProperty("bundleDropPercent","40-60");
+        assertTrue(Editor.visible(p,"splitRounding",true));
+        p.setProperty("bundleRule","DROP");
+        assertFalse(Editor.visible(p,"splitRounding",true));
+        p.setProperty("mode","DURABILITY");
+        assertFalse(Editor.visible(p,"minKeepPercent",true));
+        p.setProperty("splitEnabled","true");
+        assertTrue(Editor.visible(p,"minKeepPercent",true));
+        assertTrue(Editor.visible(p,"splitMode",true));
+        p.setProperty("minKeepPercent","100");
+        p.setProperty("maxKeepPercent","100");
+        assertFalse(Editor.visible(p,"splitMode",true));
         p.setProperty("enabled","false");
         for(String k:p.stringPropertyNames()) assertEquals(k.equals("enabled"),Editor.visible(p,k,false));
         assertTrue(Editor.visible(p,"commandsEnabled",true));

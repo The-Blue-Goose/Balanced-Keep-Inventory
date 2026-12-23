@@ -15,3 +15,9 @@ def shared = tasks.register('prepareCommon', Sync) {
 }
 sourceSets.main.java.srcDir shared
 sourceSets.main.java.srcDir '../mc19_20'
+
+// Development runs load class directories, so they cannot read the packaged JAR manifest.
+legacyForge.runs.configureEach {
+    programArgument '--mixin.config'
+    programArgument 'balanced.mixins.json'
+}
