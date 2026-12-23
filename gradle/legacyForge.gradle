@@ -1,0 +1,17 @@
+// Legacy Forge production uses SRG names. Keep the named targets for development.
+def aliases = [
+    tick: 'm_8119_', die: 'm_6667_', restoreFrom: 'm_9015_',
+    addAdditionalSaveData: 'm_7380_', readAdditionalSaveData: 'm_7378_', loadLevel: 'm_130006_'
+]
+def shared = tasks.register('prepareCommon', Sync) {
+    from project.ext.has('port19') ? project.ext.port19 : '../common'
+    into layout.buildDirectory.dir('generated/legacy')
+    inputs.property('aliases', aliases)
+    filter { line ->
+        aliases.inject(line) { s, k, v ->
+            s.replace('method="'+k+'"','method={"'+k+'","'+v+'"}')
+        }
+    }
+}
+sourceSets.main.java.srcDir shared
+sourceSets.main.java.srcDir '../mc19_20'

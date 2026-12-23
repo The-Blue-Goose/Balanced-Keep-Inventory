@@ -1,0 +1,9 @@
+// Each loader owns its output, so parallel builds cannot overwrite each other.
+ext.port19 = tasks.register('generatePort19', Exec) {
+    def output = layout.buildDirectory.dir('generated/port19')
+    inputs.file('../port19.py')
+    inputs.dir('../common')
+    outputs.dir(output)
+    workingDir '..'
+    commandLine 'python3', 'port19.py', output.get().asFile
+}

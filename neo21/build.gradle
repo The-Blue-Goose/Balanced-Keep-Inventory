@@ -1,6 +1,6 @@
 plugins { id 'net.neoforged.moddev' version '2.0.107' }
 neoForge { version='21.1.211' }
-version='0.2.5'
+version='0.2.6'
 group='dev.balanced'
 base.archivesName='balancedkeep-neo21-1.21.1'
 java.toolchain.languageVersion=JavaLanguageVersion.of(21)

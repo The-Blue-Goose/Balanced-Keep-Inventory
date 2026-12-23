@@ -103,7 +103,7 @@ function target(){
   const v=$('game').value
   const java=v.startsWith('26.')?25:v.startsWith('1.21.')?21:['1.19.2','1.20.1'].includes(v)?17:8
   $('runtime').textContent='Java '+java+' · '+$('loader').value+' · Minecraft '+v
-  $('jar').href='https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-'+$('loader').value+'-'+v+'-0.2.5.jar'
+  $('jar').href='https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-'+$('loader').value+'-'+v+'-0.2.6.jar'
 }
 function populate(){
   const list=versions[$('loader').value], previous=$('game').value

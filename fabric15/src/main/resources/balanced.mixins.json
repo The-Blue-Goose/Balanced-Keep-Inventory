@@ -1,1 +1,0 @@
-{"required": true, "package": "dev.balanced.mixin", "compatibilityLevel": "JAVA_8", "minVersion": "0.8", "mixins": ["PlayerMixin"], "injectors": {"defaultRequire": 1}}

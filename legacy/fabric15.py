@@ -1,11 +1,14 @@
+"""Generate the Java 8 port. Fail the build if a shared mixin edit invalidates its adaptations."""
 from pathlib import Path as P
-import shutil,json
-root=P('fabric15/src/main')
+import shutil,json,sys
+root=P(sys.argv[1])
+(root/'resources').mkdir(parents=True,exist_ok=True)
 out=root/'java'
+out.mkdir(exist_ok=True)
 shutil.copy('legacy/Legacy.java',out)
 shutil.copy('common/DurabilityTax.java',out)
 shutil.copy('common/Soulbound.java',out)
-shutil.copy('legacy/defaults.properties',root/'resources/balancedkeep-defaults.properties'.strip())
+shutil.copy('legacy/defaults.properties',root/'resources/balancedkeep-defaults.properties')
 s=P('common/PlayerMixin.java').read_text()
 s=s[:s.index('    @Unique private Bags')] + s[s.index('    @Unique private int balanced$floor'):]
 s='\n'.join(line for line in s.split('\n') if 'balanced$bags' not in line).replace('!rules.portable(balanced$held[i])','!rules.portable(net.minecraft.core.Registry.ITEM.getKey(balanced$held[i].getItem()).toString())')
@@ -31,5 +34,8 @@ s=s.replace('int decision = rules.decision(s,i);','''if (s.isEmpty() || rules.va
                 item instanceof net.minecraft.world.item.CrossbowItem || item instanceof net.minecraft.world.item.FlintAndSteelItem;
             int decision=rules.decision(id,s.isDamageableItem(),tool,armor,i);''')
 s=s.replace('Policy.allocate(shares,rules.extra,java.util.concurrent.ThreadLocalRandom.current())','rules.allocate(shares)').replace('int points = Policy.points','balanced$points = rules.retained').replace('        balanced$points = Policy.retained(rules.xp,balanced$level,points,rules.percent);','').replace('rules.xp != Policy.XP.NONE','!rules.xp.equals("NONE")')
+for token in ('rules.decision(', 'rules.allocate(', 'rules.retained(', 'rules.portable(', 'Soulbound.matches('):
+    if token not in s:
+        raise ValueError(f'Missing Fabric 1.15 adaptation: {token}')
 (out/'PlayerMixin.java').write_text(s.replace('.isDeadOrDying()', '.getHealth() <= 0'))
 (root/'resources/balanced.mixins.json').write_text(json.dumps(dict(required=True,package='dev.balanced.mixin',compatibilityLevel='JAVA_8',minVersion='0.8',mixins=['PlayerMixin'],injectors=dict(defaultRequire=1))))

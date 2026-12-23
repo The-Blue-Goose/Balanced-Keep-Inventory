@@ -27,8 +27,8 @@ public final class DurabilityTax {
     // A result equal to max means breakage. Never repair an item below its floor.
     public static int damage(int max, int current, int rate, int floor) {
         if (max <= 0 || rate <= 0 || current >= max) return current;
-        long loss = ((long)max * rate + 99) / 100;
-        long room = Math.max(0L, (long)max - current - Math.max(0, floor));
-        return (int)(current + Math.min(room, loss));
+        long loss = ((long) max * rate + 99) / 100;
+        long room = Math.max(0L, (long) max - current - Math.max(0, floor));
+        return (int) (current + Math.min(room, loss));
     }
 }

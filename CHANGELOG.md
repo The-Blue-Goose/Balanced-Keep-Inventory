@@ -1,5 +1,18 @@
 # Release notes
 
+## [0.2.6 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.6)
+
+**Less work during play and simpler builds.** Existing config files and presets continue to work. No new runtime dependencies.
+
+- Inventory recovery checks changed inventories every second. A fallback checks every five seconds for direct writes from other mods. A 1,000-tick idle test counted 11 scans, down from 50. This measures scan frequency only.
+- Returned stacks share a bag lookup for the recovery pass. Duplicate bag IDs leave cargo loose. Full retention skips partial-stack allocation, and sparse inventories use smaller temporary arrays.
+- Gradle generates the Fabric 1.15.2 and Minecraft 1.19.2 sources during builds. Shared 1.19.2 and 1.20.1 helpers now live in one place. Run `./checks/quick.sh` for offline policy checks with JDK 17 or later.
+- Retested Corpse transfers with three backpacks and a bundle on NeoForge 1.21.1, plus Ensorcellation and Corpse together on Forge 1.20.1. Other mod combinations still need pack testing.
+
+[Download table](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#downloads) · [Test coverage](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#what-was-tested) · [Review guide](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#reviewing-a-change)
+
+Install one matching JAR and back up existing worlds before testing the beta.
+
 ## [0.2.5 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.5)
 
 **Keep the bag and choose how much cargo to risk.** On modern builds, choose Keep under Slots → Backpacks, then set the cargo percentage under Bags. Backpacks and bundles default to 0% dropped. Refill is on by default and moves recovered items back into the matching bag when possible.

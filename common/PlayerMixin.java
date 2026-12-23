@@ -16,11 +16,26 @@ public abstract class PlayerMixin {
     @Unique private ItemStack[] balanced$held, balanced$remainders;
     @Unique private long balanced$mask, balanced$taxSlots;
     @Unique private Bags balanced$bags;
+    @Unique private int balanced$lastChange;
+    @Unique private boolean balanced$scanned;
+
+    // Check pickups once per second. Some grave mods write slots without setChanged(),
+    // so rescan after closing a menu and at least once every five seconds.
     @Inject(method="tick", at=@At("TAIL"))
     private void balanced$recover(CallbackInfo ci) {
-        ServerPlayer p=(ServerPlayer)(Object)this;
-        if(p.tickCount%20==0) Bags.recover(p);
+        ServerPlayer p = (ServerPlayer)(Object)this;
+        if (p.tickCount % 20 != 0) return;
+        if (p.containerMenu != p.inventoryMenu || !p.isAlive() || p.isSpectator()) {
+            balanced$scanned = false;
+            return;
+        }
+        var inv = p.getInventory();
+        if (balanced$scanned && p.tickCount % 100 != 0 && balanced$lastChange == inv.getTimesChanged()) return;
+        Bags.recover(p);
+        balanced$lastChange = inv.getTimesChanged();
+        balanced$scanned = true;
     }
+
     @Unique private int balanced$floor;
     @Unique private int balanced$points, balanced$wear;
     @Unique private int balanced$level, balanced$total;
@@ -36,13 +51,13 @@ public abstract class PlayerMixin {
         if (rules == null) return;
         var inv = p.getInventory();
         int size = Math.min(41,inv.getContainerSize());
-        int[] shares = rules.extra == 0 ? null : new int[size];
+        int[] shares = rules.extra == 0 || rules.extra == 100 ? null : new int[size];
         long protectedSlots = 0;
         // Decide every slot before mutating inventory.
         for (int i=0; i<size; i++) {
             ItemStack s = inv.getItem(i);
             int decision = rules.decision(s,i);
-            if (decision == 1) protectedSlots |= 1L << i;
+            if (decision == 1 || (decision == 0 && rules.extra == 100)) protectedSlots |= 1L << i;
             else if (decision == 0 && shares != null) shares[i] = s.getCount();
         }
         if (shares != null) Policy.allocate(shares,rules.extra,java.util.concurrent.ThreadLocalRandom.current());
@@ -99,6 +114,10 @@ public abstract class PlayerMixin {
             p.getInventory().setItem(i,s);
         }
         balanced$held = balanced$remainders = null;
+        if (p.isAlive()) {
+            balanced$mask = balanced$taxSlots = 0;
+            balanced$points = 0;
+        }
         p.experienceLevel = balanced$level;
         p.totalExperience = balanced$total;
         p.experienceProgress = balanced$progress;

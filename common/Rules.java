@@ -207,8 +207,10 @@ public final class Rules {
     }
     // -1 excludes the stack from percentage retention, 0 is eligible, 1 keeps it.
     public int decision(ItemStack stack, int slot) {
-        if (stack.isEmpty() || delegated(stack) || (vanishing && Version.vanishes(stack)) || forcedDrop(stack)) return -1;
-        if (shell(stack) == Backpack.KEEP) return 1;
+        if (stack.isEmpty() || delegated(stack) || (vanishing && Version.vanishes(stack)) || matches(drop, stack)) return -1;
+        Backpack rule = shell(stack);
+        if (rule == Backpack.DROP) return -1;
+        if (rule == Backpack.KEEP) return 1;
         if (matches(keep,stack) || matches(whitelist,stack) || (slot < 0 && accessories) || (slot >= 0 && slot < 9 && hotbar)
                 || (slot == 40 && offhand) || (slot >= 36 && slot <= 39 && worn)) return 1;
         if (mode == Mode.ALL) return 1;

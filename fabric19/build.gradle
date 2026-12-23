@@ -4,11 +4,13 @@ dependencies {
  mappings loom.officialMojangMappings()
  modImplementation 'net.fabricmc:fabric-loader:0.16.14'
 }
-version='0.2.5'
+version='0.2.6'
 group='dev.balanced'
 base.archivesName='balancedkeep-fabric19-1.19.2'
 java.toolchain.languageVersion=JavaLanguageVersion.of(17)
-sourceSets.main.java.srcDirs += ['../shared19','../mc19']
+apply from: '../gradle/port19.gradle'
+sourceSets.main.java.srcDir port19.map { it.outputs.files.singleFile }
+sourceSets.main.java.srcDir '../mc19_20'
 repositories { mavenCentral() }
 dependencies {
     testImplementation 'net.fabricmc:fabric-loader-junit:0.16.14'

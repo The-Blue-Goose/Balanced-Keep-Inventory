@@ -4,7 +4,7 @@
 
 With the defaults, a player who dies at level 30 keeps their damageable pickaxe and armor, gets 100 XP points back and leaves their building materials for recovery. Set `extraKeepPercent=50` and a stack of 64 blocks splits evenly between the player and the death location.
 
-[Download v0.2.5 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.5) · [Update cadence](#update-cadence) · [Configuration](#configuration-reference) · [Soulbound](#soulbound-compatibility) · [Compatibility](#mod-compatibility) · [Testing](#what-was-tested) · [Report an issue](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/issues/new)
+[Download v0.2.6 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.6) · [Update cadence](#update-cadence) · [Configuration](#configuration-reference) · [Soulbound](#soulbound-compatibility) · [Compatibility](#mod-compatibility) · [Testing](#what-was-tested) · [Report an issue](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/issues/new)
 
 ## Downloads
 
@@ -12,21 +12,21 @@ Choose **one JAR** for the exact Minecraft version and loader. The loader column
 
 | Track | Minecraft | Fabric | Forge | NeoForge | Java |
 | --- | --- | --- | --- | --- | --- |
-| Legacy | 1.7.10 | — | [10.13.4.1614](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Forge-1.7.10-0.2.5.jar) | — | 8 |
-| Legacy | 1.12.2 | — | [14.23.5.2860](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Forge-1.12.2-0.2.5.jar) | — | 8 |
-| Legacy | 1.15.2 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.15.2-0.2.5.jar) | [31.2.57](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Forge-1.15.2-0.2.5.jar) | — | 8 |
-| Modpack | 1.19.2 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.19.2-0.2.5.jar) | [43.4.0](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Forge-1.19.2-0.2.5.jar) | — | 17 |
-| Modpack | 1.20.1 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.20.1-0.2.5.jar) | [47.4.5](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Forge-1.20.1-0.2.5.jar) | [47.1.106](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-NeoForge-1.20.1-0.2.5.jar) | 17 |
-| Modpack | 1.21.1 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.1-0.2.5.jar) | [52.1.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Forge-1.21.1-0.2.5.jar) | [21.1.211](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-NeoForge-1.21.1-0.2.5.jar) | 21 |
-| Current | 1.21.2 – 1.21.11 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.5) | — | — | 21 |
-| Current | 26.1 – 26.4.1 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.5) | — | — | 25 |
+| Legacy | 1.7.10 | — | [10.13.4.1614](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Forge-1.7.10-0.2.6.jar) | — | 8 |
+| Legacy | 1.12.2 | — | [14.23.5.2860](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Forge-1.12.2-0.2.6.jar) | — | 8 |
+| Legacy | 1.15.2 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-1.15.2-0.2.6.jar) | [31.2.57](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Forge-1.15.2-0.2.6.jar) | — | 8 |
+| Modpack | 1.19.2 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-1.19.2-0.2.6.jar) | [43.4.0](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Forge-1.19.2-0.2.6.jar) | — | 17 |
+| Modpack | 1.20.1 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-1.20.1-0.2.6.jar) | [47.4.5](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Forge-1.20.1-0.2.6.jar) | [47.1.106](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-NeoForge-1.20.1-0.2.6.jar) | 17 |
+| Modpack | 1.21.1 | [0.16.14](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-1.21.1-0.2.6.jar) | [52.1.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Forge-1.21.1-0.2.6.jar) | [21.1.211](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-NeoForge-1.21.1-0.2.6.jar) | 21 |
+| Current | 1.21.2 – 1.21.11 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.6) | — | — | 21 |
+| Current | 26.1 – 26.4.1 | [0.20.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.6) | — | — | 25 |
 
 <details>
 <summary>Download a Current Fabric build by Minecraft version</summary>
 
-**Java 21** · [1.21.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.2-0.2.5.jar) · [1.21.3](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.3-0.2.5.jar) · [1.21.4](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.4-0.2.5.jar) · [1.21.5](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.5-0.2.5.jar) · [1.21.6](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.6-0.2.5.jar) · [1.21.7](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.7-0.2.5.jar) · [1.21.8](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.8-0.2.5.jar) · [1.21.9](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.9-0.2.5.jar) · [1.21.10](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.10-0.2.5.jar) · [1.21.11](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-1.21.11-0.2.5.jar)
+**Java 21** · [1.21.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-1.21.2-0.2.6.jar) · [1.21.3](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-1.21.3-0.2.6.jar) · [1.21.4](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-1.21.4-0.2.6.jar) · [1.21.5](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-1.21.5-0.2.6.jar) · [1.21.6](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-1.21.6-0.2.6.jar) · [1.21.7](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-1.21.7-0.2.6.jar) · [1.21.8](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-1.21.8-0.2.6.jar) · [1.21.9](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-1.21.9-0.2.6.jar) · [1.21.10](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-1.21.10-0.2.6.jar) · [1.21.11](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-1.21.11-0.2.6.jar)
 
-**Java 25** · [26.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-26.1-0.2.5.jar) · [26.1.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-26.1.1-0.2.5.jar) · [26.1.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-26.1.2-0.2.5.jar) · [26.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-26.2-0.2.5.jar) · [26.3](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-26.3-0.2.5.jar) · [26.4](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-26.4-0.2.5.jar) · [26.4.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.5/BalancedKeepInventory-Fabric-26.4.1-0.2.5.jar)
+**Java 25** · [26.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-26.1-0.2.6.jar) · [26.1.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-26.1.1-0.2.6.jar) · [26.1.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-26.1.2-0.2.6.jar) · [26.2](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-26.2-0.2.6.jar) · [26.3](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-26.3-0.2.6.jar) · [26.4](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-26.4-0.2.6.jar) · [26.4.1](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.6/BalancedKeepInventory-Fabric-26.4.1-0.2.6.jar)
 
 </details>
 
@@ -197,7 +197,7 @@ A bag with 32 stone keeps 16 and puts 16 into normal death drops. The percentage
 **Limits and safeguards**
 
 - Cargo goes through available main inventory and hotbar slots, including slots freed by protected items. If those fill, excess stays in the bag. A grave that collects vanilla drops can collect the removed stacks. Grave mods that snapshot earlier or strip item data may behave differently.
-- Refill adds a bag ID and temporary routing data on withdrawn stacks. This can prevent stacking until pickup. Once a second, with container screens closed, the server checks for actual recovered items. If the matching bag is missing, ambiguous, full or rejects them, they stay loose. Refill never creates loot from a death record. Turn it off before death to skip routing data.
+- Refill adds a bag ID and temporary routing data on withdrawn stacks. This can prevent stacking until pickup. With container screens closed, the server checks changed inventories once a second. Mods that write slots without marking the inventory changed can take up to five seconds to trigger a refill. If the matching bag is missing, ambiguous, full or rejects them, they stay loose. Refill never creates loot from a death record. Turn it off before death to skip routing data.
 - Only regular cargo is eligible. Nested recognized bags and matched Soulbound cargo stay inside. Stored items do not run the equipped enchantment’s death event. Upgrades, tanks and crafting slots are outside the adapters. Ordinary gear and whitelist rules govern the shell, not individual cargo.
 - Compatible Curios, Trinkets and Accessories APIs can expose equipped bags. Private wearable slots, shared storage and other mods’ special inventories may be inaccessible. Adding an ID to `backpackItems` identifies the shell only. If BKI cannot open a supported handler, it leaves the contents alone. Test custom setups in a backup save.
 
@@ -317,7 +317,7 @@ These tests used a simulated player on a NeoForge development server, with a 100
 | [Ender IO](https://www.curseforge.com/minecraft/mc-mods/ender-io) | Forge 1.7.10 matches `enchantment.enderio.soulBound` by translation key. Forge 1.12.2 matches the registered Soulbound path. Matcher checks only. This applies where the item enchantment exists. |
 | [Enchantment Solution](https://www.spigotmc.org/resources/enchantment-solution.59556/) | Spigot plugin. No Bukkit bridge or support for effects stored only in lore or plugin data. |
 
-In Forge 1.20.1 development tests with CoFH Core 11.0.2.56 and a simulated player, 60 deaths with permanence off returned one pickaxe each, with both unchanged and reduced levels. With permanence on, 24 level II pickaxes returned at level I. A further 12 deaths with Corpse 1.0.23, `mode=NONE` and 50% ordinary retention returned one enchanted tool each, with no tool copy in the corpse. BKI does not roll again or restore the old enchantment.
+In Forge 1.20.1 development tests with CoFH Core 11.0.2.66 and a simulated player, 60 deaths with permanence off returned one pickaxe each, with both unchanged and reduced levels. With permanence on, 24 level II pickaxes returned at level I. A further 12 deaths with Corpse 1.0.23, `mode=NONE` and 50% ordinary retention returned one enchanted tool each, with no tool copy in the corpse. BKI does not roll again or restore the old enchantment.
 
 Use the [Soulbound only preset](presets/soulbound.properties) with vanilla keepInventory off. Delegation lets the owning mod handle the item. A grave that takes the item before that handler runs can still interfere. BKI does not force a second return.
 
@@ -341,6 +341,7 @@ Mods that snapshot inventory before death, cancel death late or independently re
 ## What was tested
 
 - **All 29 JARs** were compiled and checked for matching loader metadata, Minecraft version, Java class version and required classes. Each packaged retention policy was exercised independently with randomized rounding, XP and item checks.
+- **Recovery tests** cover duplicate bag IDs, repeated refill, malformed routing data, full bags and cancelled deaths. In a 1,000-tick idle simulation the recovery hook scanned inventory 11 times, including the initial scan. The previous schedule scanned 50 times. The test measures scan frequency only.
 - **Durability tests** cover percentage rounding and damage limits in all packaged builds. Fabric 1.19.2, 1.20.1 and 1.21.1 also exercise the editor, whitelist precedence, half coverage, low durability and breakage with mocked players.
 - **Command tests** covered aliases, permissions, the editor switch and disabled registration on Fabric 1.19.2, 1.20.1 and 1.21.1. On 26.4 and 26.4.1, separate tests checked the suggestion and execution trees with commands on and off.
 - **All 21 Fabric targets** reached dedicated server settings initialization with the player, server and command classes loaded. Fabric 1.19.2, 1.20.1 and 1.21.1 also ran the editor and death tests using mocked players and actual Minecraft item stacks.
@@ -369,6 +370,19 @@ Please report any mod incompatibilities in [GitHub Issues](https://github.com/Th
 
 Want another Minecraft version or loader? [Request it here](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/issues/new). Include the exact game version, loader and the pack you want to use it with. I welcome requests, but I can’t guarantee I’ll get to every port.
 
+## Reviewing a change
+
+Start with [the policy](common/Policy.java) for percentages and XP, [the rules](common/Rules.java) for precedence and [the player mixin](common/PlayerMixin.java) for the order of death and respawn events. Java 8 Forge uses [event handlers](legacy/Forge.java.in) and the [legacy policy](legacy/Legacy.java).
+
+| Review area | What to check |
+| --- | --- |
+| Death and cancellation | Only move stacks the player actually owns. A cancelled death must rejoin the original split once. A real death must leave the other share available to drop collectors. |
+| [Bag recovery](common/Bags.java) | Remove cargo only when a drop slot is available. Route only stacks that physically return. Missing, full or ambiguous destinations must leave items in the inventory. |
+| [Optional equipment](common/Slots.java) and [storage](common/PackAdapters.java) | Check with and without the integration installed. Preserve native Soulbound events, avoid touching upgrade slots and test a full inventory. |
+| New config options | Check defaults, old files, the editor, command suggestions, presets and the Java 8 feature set. |
+
+For a quick review, run `./checks/quick.sh` with JDK 17 or later. It runs the policy checks offline in a temporary directory. For a gameplay change, run `./build.sh fabric19 fabric20 fabric21` for the Minecraft item and mocked-player tests, then exercise affected integrations on a test server.
+
 ## Building and maintaining the mod
 
 Use a Bash shell, Python 3.10+, curl and JDKs 17, 21 and 25. Set `JAVA_HOME` and `PATH` to JDK 21 for Gradle and legacy compilation. Point `JAVA25_HOME` at JDK 25 for 26.x. Use the included wrappers. The first build downloads Minecraft, mappings, loader and build dependencies.
@@ -387,7 +401,7 @@ The verification script uses `javac` from JAVA25_HOME or PATH. It runs each chec
 
 | Source or target | Purpose |
 | --- | --- |
-| `common/`, `mc20/`, `mc21/` | Shared modern policy, mixins, commands, editor and version-specific helpers |
+| `common/`, `mc19_20/`, `mc21/` | Shared modern policy, mixins, commands, editor and version-specific helpers |
 | `fabric15`, `fabric19`, `fabric20`, `fabric21` | Fabric Loom builds |
 | `forge19`, `forge20`, `forge21` | Forge builds. Forge 1.21.1 uses its own Gradle 8.8 wrapper and official runtime mappings |
 | `neo20`, `neo21` | NeoForge builds. NeoForge 1.20.1 uses the older Forge package names |
@@ -396,7 +410,7 @@ The verification script uses `javac` from JAVA25_HOME or PATH. It runs each chec
 | `build26.py` | Generates and compiles the unobfuscated 26.x ports. Run with JDK 25 on PATH and an exact supported version for a single target |
 | `tests/` and `checks/` | Fabric JUnit tests and packaged policy verification |
 
-After editing the shared sources, run `python3 port19.py` and `python3 legacy/fabric15.py` at the repository root. Review and commit the generated compatibility sources. The 1.21 patch, 26.x and legacy Forge scripts regenerate during compilation. Gradle JARs land in each project's `build/libs/`. Python builds land in `build/<version>/`.
+Edit the shared sources or the port scripts. Gradle runs `port19.py` and `legacy/fabric15.py` automatically for the relevant targets. Each loader writes its own generated sources under `build/generated/`. The 1.21 patch, 26.x and legacy Forge scripts also regenerate during compilation. Gradle JARs land in each project's `build/libs/`. Python builds land in `build/<version>/`.
 
 ## License
 

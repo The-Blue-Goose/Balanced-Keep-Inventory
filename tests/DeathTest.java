@@ -201,6 +201,70 @@ class DeathTest {
         }
     }
 
+    @Test void idleInventoryChecksAndFallback(@TempDir Path dir) throws Exception {
+        ServerPlayer p = mock(ServerPlayer.class);
+        MinecraftServer server = mock(MinecraftServer.class);
+        when(server.getWorldPath(any())).thenReturn(dir);
+        when(p.getServer()).thenReturn(server);
+        Rules.reload(server);
+        Inventory inv = spy(new Inventory(p));
+        when(p.getInventory()).thenReturn(inv);
+        when(p.isAlive()).thenReturn(true);
+        for (int tick = 20; tick <= 1000; tick += 20) {
+            p.tickCount = tick;
+            invoke(p, "recover", (Object) null);
+        }
+        // First check plus ten fallback scans, compared with 50 unconditional scans.
+        verify(inv, times(11)).getItem(0);
+        inv.setChanged();
+        p.tickCount = 1020;
+        invoke(p, "recover", (Object) null);
+        verify(inv, times(12)).getItem(0);
+
+        // Direct writes from mods that don't increment the inventory revision still recover.
+        ItemStack cargo = new ItemStack(Items.APPLE, 3);
+        BagStorage.mark(cargo, Bags.ROUTE, "bad receipt");
+        inv.setItem(0, cargo);
+        p.tickCount = 1100;
+        invoke(p, "recover", (Object) null);
+        assertEquals("", BagStorage.read(cargo, Bags.ROUTE));
+        assertEquals(3, inv.getItem(0).getCount());
+    }
+
+    @Test void recoveryRequiresUnambiguousDestination(@TempDir Path dir) throws Exception {
+        MinecraftServer server = mock(MinecraftServer.class);
+        when(server.getWorldPath(any())).thenReturn(dir);
+        ServerPlayer p = mock(ServerPlayer.class);
+        when(p.getServer()).thenReturn(server);
+        Inventory inv = new Inventory(p);
+        when(p.getInventory()).thenReturn(inv);
+        Rules.reload(server);
+        String id = UUID.randomUUID().toString();
+        ItemStack bag = new ItemStack(Items.BUNDLE);
+        BagStorage.mark(bag, Bags.BAG, id);
+        inv.setItem(10, bag);
+        inv.setItem(11, bag.copy());
+        ItemStack cargo = new ItemStack(Items.STONE, 8);
+        BagStorage.mark(cargo, Bags.ROUTE, id + ":0");
+        inv.setItem(0, cargo);
+        Bags.recover(p);
+        assertEquals(0, total(p, bag));
+        assertEquals(0, total(p, inv.getItem(11)));
+        assertEquals("", BagStorage.read(cargo, Bags.ROUTE));
+        assertEquals(8, inv.getItem(0).getCount());
+
+        inv.removeItemNoUpdate(11);
+        for (int i = 0; i < 8; i++) {
+            ItemStack stack = new ItemStack(Items.STONE, 4);
+            BagStorage.mark(stack, Bags.ROUTE, id + ":" + i);
+            inv.setItem(i, stack);
+        }
+        Bags.recover(p);
+        Bags.recover(p);
+        assertEquals(32, total(p, bag));
+        for (int i = 0; i < 8; i++) assertTrue(inv.getItem(i).isEmpty());
+    }
+
     @Test void recoveredBundleUsesActualCargoOnce(@TempDir Path dir) throws Exception {
         MinecraftServer server=mock(MinecraftServer.class);
         when(server.getWorldPath(any())).thenReturn(dir);
