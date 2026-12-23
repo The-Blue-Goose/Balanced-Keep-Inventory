@@ -211,7 +211,7 @@ public final class Rules {
     }
     boolean backpack(ItemStack s) {
         var id = BuiltInRegistries.ITEM.getKey(s.getItem());
-        return packName(id.getPath()) || matches(backpacks,s)
+        return PortableItems.known(id.getNamespace(),id.getPath()) || packName(id.getPath()) || matches(backpacks,s)
             || id.getNamespace().equals("usefulbackpacks") && id.getPath().startsWith("backpack_")
             || id.getNamespace().equals("travelersbackpack") && s.getItem().getClass().getSimpleName().contains("BackpackItem");
     }

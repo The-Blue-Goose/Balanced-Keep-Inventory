@@ -4,7 +4,40 @@ import java.util.Arrays;
 
 /** Run with -ea in a scratch directory against any Java 8 edition. */
 public final class LegacyCheck {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
+        LegacyEditor editor=new LegacyEditor(true);
+        java.util.Set<String> keys=new java.util.HashSet<>();
+        for(LegacyEditor.Row[] page:LegacyEditor.PAGES)
+            for(LegacyEditor.Row row:page) assert keys.add(row.key);
+        assert keys.equals(editor.draft.stringPropertyNames());
+        assert !editor.visible("respectVanishing") && !editor.visible("keepOffhand");
+        assert editor.rows(1).size()==1 && !editor.visible("minimumDurability");
+        editor.choose(editor.rows(1).get(0));
+        assert editor.rows(1).size()==5;
+        editor.choose(editor.rows(1).get(1));
+        editor.accept("101");
+        assert editor.edit!=null;
+        editor.accept("65");
+        assert !editor.save();
+        assert !new LegacyEditor(false).on("splitEnabled");
+        editor.draft.setProperty("maxKeepPercent","80");
+        editor.draft.setProperty("backpackRule","KEEP");
+        editor.draft.setProperty("backpackItems","extra:carrier");
+        assert editor.save();
+        Legacy next=new Legacy(Legacy.read());
+        for(String id:new String[]{"ThermalExpansion:Satchel","thermalexpansion:satchel",
+                "quark:seed_pouch","quark:backpack","extra:carrier"}) {
+            assert next.decision(id,false,false,false,12)==1;
+            next.pack="DROP";
+            assert next.decision(id,true,true,false,12)==-1;
+            next.pack="KEEP";
+        }
+        LegacyEditor reopened=new LegacyEditor(false);
+        assert reopened.visible("keepOffhand") && reopened.visible("respectVanishing");
+        assert reopened.value("minKeepPercent").equals("65") && reopened.visible("backpackItems");
+        reopened.draft.setProperty("enabled","false");
+        assert reopened.rows(0).size()==1;
+        for(int i=1;i<7;i++) assert reopened.rows(i).isEmpty();
         SharedCheck.run();
         Legacy r = Legacy.INSTANCE;
         assert r.enabled && r.wearFloor == 2 && r.wearCoverage == 100 && r.wear == 0;

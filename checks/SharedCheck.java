@@ -76,6 +76,14 @@ final class SharedCheck {
     }
 
     static void run() {
+        for (String id : new String[]{"ThermalExpansion:Satchel","thermalexpansion:satchel",
+                "quark:seed_pouch","quark:backpack","Botania:flowerBag","forestry:minerBagT2",
+                "forestry:miner_bag_t2","projecte:red_alchemical_bag","create:gray_toolbox",
+                "immersiveengineering:toolbox","actuallyadditions:item_bag","supplementaries:sack",
+                "cyclic:lunchbox","occultism:satchel"}) assert PortableItems.legacy(id) : id;
+        for (String id : new String[]{"other:satchel","quark:berry_sack","quark:seed_pouch_items",
+                "actuallyadditions:item_void_bag","immersiveengineering:shader_bag","blue_skies:loot_bag",
+                "farmersdelight:rice_bag","thermal:upgrade_satchel"}) assert !PortableItems.legacy(id) : id;
         inventorySplits();
         java.util.Set<String> ids =
                 new java.util.HashSet<>(

@@ -1,5 +1,16 @@
 # Release notes
 
+## [0.2.8 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.8)
+
+**The legacy builds now have in-game settings.** On Forge 1.7.10, 1.12.2 and 1.15.2, open **Mods → Balanced Keep Inventory → Config**. On Fabric 1.15.2, use optional [Mod Menu 1.10.7](https://modrinth.com/mod/modmenu/version/3umfHb6R) with its Fabric API requirements. The existing properties file works independently on every loader.
+
+- Hover for help, cycle choices or edit IDs and percentages. Only relevant settings appear. Save and restart the game to apply legacy changes. Dedicated servers use their own file.
+- **Bags → Backpacks** recognizes Thermal Expansion satchels across tiers, Quark seed pouches, Quark Oddities backpacks, Forestry backpacks, Botania flower pouches, Create toolboxes and other portable storage. The default remains **None**.
+- These additions cover the whole item. Only supported storage adapters can split and refill cargo. No forced changes to third-party storage formats.
+
+Verified 29 packages and exercised all four legacy screen factories in headless tests. Full graphical and modpack tests remain open. [Configuration and storage support](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory#in-game-editor)
+
+
 ## [0.2.7 beta](https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/tag/v0.2.7)
 
 **Split extra items is off by default.** Turn it on in **Split** to keep 50% of the items left after gear and other protections. Existing `extraKeepPercent` settings and commands still work.

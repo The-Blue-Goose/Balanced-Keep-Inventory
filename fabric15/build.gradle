@@ -1,10 +1,12 @@
 plugins { id 'fabric-loom' version '1.10.5' }
+repositories { maven { url='https://api.modrinth.com/maven' } }
 dependencies {
+ modCompileOnly('maven.modrinth:modmenu:1.10.7') { transitive=false }
  minecraft 'com.mojang:minecraft:1.15.2'
  mappings loom.officialMojangMappings()
  modImplementation 'net.fabricmc:fabric-loader:0.16.14'
 }
-version='0.2.7'
+version='0.2.8'
 group='dev.balanced'
 base.archivesName='balancedkeep-fabric15-1.15.2'
 java.toolchain.languageVersion=JavaLanguageVersion.of(17)
@@ -12,7 +14,7 @@ tasks.withType(JavaCompile).configureEach { options.release = 8 }
 
 def generated = layout.buildDirectory.dir('generated/port15')
 def generatePort = tasks.register('generatePort15', Exec) {
-    inputs.files('../legacy/fabric15.py', '../legacy/Legacy.java', '../legacy/defaults.properties',
+    inputs.files('../legacy/screens.py','../legacy/LegacyScreen.java.in','../legacy/LegacyEditor.java','../common/PortableItems.java','../legacy/fabric15.py', '../legacy/Legacy.java', '../legacy/defaults.properties',
         '../common/PlayerMixin.java', '../common/DurabilityTax.java', '../common/Soulbound.java', '../common/ItemSplit.java')
     outputs.dir(generated)
     workingDir '..'

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "balancedkeep",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "name": "Balanced Keep Inventory",
   "environment": "*",
   "mixins": [
@@ -13,6 +13,7 @@
     "java": ">=8"
   },
   "entrypoints": {
+    "modmenu": ["dev.balanced.LegacyMenu"],
     "main": [
       "dev.balanced.Start"
     ]

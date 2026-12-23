@@ -5,7 +5,8 @@ import java.util.*;
 
 /** Java 8 policy shared by the historic loaders. Initialized once per process. */
 public final class Legacy {
-    private static final Properties config = new Properties();
+    static final Path FILE=Paths.get("config","balancedkeep.properties");
+    private Properties config;
     public static final Legacy INSTANCE = new Legacy();
     public boolean enabled;
     public String mode,xp,pack;
@@ -14,53 +15,60 @@ public final class Legacy {
     public boolean pvp,vanishing,hotbar,worn,hand;
     public Set<String> soulbound;
     private Set<String> keep,whitelist,drop,tools,armor,packs;
+    static Properties read() throws IOException {
+        Files.createDirectories(FILE.getParent());
+        Properties defaults=new Properties();
+        try(InputStream in=Legacy.class.getResourceAsStream("/balancedkeep-defaults.properties")) {
+            defaults.load(in);
+        }
+        if (Files.notExists(FILE)) try(InputStream in=Legacy.class.getResourceAsStream("/balancedkeep-defaults.properties")) {
+            Files.copy(in,FILE);
+        }
+        Properties saved=new Properties();
+        try(Reader reader=Files.newBufferedReader(FILE)) { saved.load(reader); }
+        ItemSplit.migrate(saved);
+        defaults.putAll(saved);
+        return defaults;
+    }
     private Legacy() {
-        try {
-            Path path=Paths.get("config","balancedkeep.properties");
-            Files.createDirectories(path.getParent());
-            try(InputStream in=Legacy.class.getResourceAsStream("/balancedkeep-defaults.properties")) {
-                config.load(in);
-            }
-            if (Files.notExists(path)) try(InputStream in=Legacy.class.getResourceAsStream("/balancedkeep-defaults.properties")) {
-                Files.copy(in,path);
-            }
-            Properties saved = new Properties();
-            try(Reader reader=Files.newBufferedReader(path)) { saved.load(reader); }
-            ItemSplit.migrate(saved);
-            config.putAll(saved);
-            split = new ItemSplit(config);
-            mode=option("mode","ALL DURABILITY TOOLS_ARMOR TOOLS ARMOR SPECIFIC NONE");
-            xp=option("experience","PARTIAL FULL NONE CUSTOM");
-            pack=option("backpackRule","KEEP DROP NONE");
-            percent=num("percent"); wear=num("wearPercent");
-            wearCoverage = num("wearCoveragePercent");
-            int floor = Integer.parseInt(config.getProperty("minimumDurability").trim());
-            if (floor < 1) throw new IllegalArgumentException("minimumDurability");
-            wearFloor = flag("protectFromBreaking") ? floor : 0;
-            pvp=flag("vanillaPvp");vanishing=flag("respectVanishing");hotbar=flag("keepHotbar");
-            hand=flag("keepOffhand");worn=flag("keepWornArmor");
-            soulbound=list("soulboundEnchantments");
-            whitelist=list("itemWhitelist");
-            keep=list("alwaysKeep");drop=list("alwaysDrop");tools=list("toolItems");
-            armor=list("armorItems");packs=list("backpackItems");
-            enabled=flag("enabled");
-        } catch(Exception e) {
+        try { parse(read()); }
+        catch(Exception e) {
             enabled=false;
             System.err.println("[BalancedKeep] Disabled, invalid configuration: "+e);
         }
     }
-    private static String option(String key,String choices) {
+    Legacy(Properties values) { parse(values); }
+    private void parse(Properties values) {
+        config=values;
+        split = new ItemSplit(config);
+        mode=option("mode","ALL DURABILITY TOOLS_ARMOR TOOLS ARMOR SPECIFIC NONE");
+        xp=option("experience","PARTIAL FULL NONE CUSTOM");
+        pack=option("backpackRule","KEEP DROP NONE");
+        percent=num("percent"); wear=num("wearPercent");
+        wearCoverage = num("wearCoveragePercent");
+        int floor = Integer.parseInt(config.getProperty("minimumDurability").trim());
+        if (floor < 1) throw new IllegalArgumentException("minimumDurability");
+        wearFloor = flag("protectFromBreaking") ? floor : 0;
+        pvp=flag("vanillaPvp");vanishing=flag("respectVanishing");hotbar=flag("keepHotbar");
+        hand=flag("keepOffhand");worn=flag("keepWornArmor");
+        soulbound=list("soulboundEnchantments");
+        whitelist=list("itemWhitelist");
+        keep=list("alwaysKeep");drop=list("alwaysDrop");tools=list("toolItems");
+        armor=list("armorItems");packs=list("backpackItems");
+        enabled=flag("enabled");
+    }
+    private String option(String key,String choices) {
         String value=config.getProperty(key).trim().toUpperCase(Locale.ROOT);
         if (!Arrays.asList(choices.split(" ")).contains(value)) throw new IllegalArgumentException(key);
         return value;
     }
-    private static Set<String> list(String key) {
+    private Set<String> list(String key) {
         Set<String> ids=new HashSet<String>();
         for(String id:config.getProperty(key).split(",")) if(!id.trim().isEmpty()) ids.add(id.trim());
         return ids;
     }
-    private static boolean flag(String key) { return "TRUE".equals(option(key,"TRUE FALSE")); }
-    private static int num(String key) {
+    private boolean flag(String key) { return "TRUE".equals(option(key,"TRUE FALSE")); }
+    private int num(String key) {
         int value=Integer.parseInt(config.getProperty(key).trim());
         if(value<0 || value>100)throw new IllegalArgumentException(key);
         return value;
@@ -73,7 +81,7 @@ public final class Legacy {
         return name.equals("backpack") || name.endsWith("_backpack") || name.startsWith("backpack_small")
             || name.equals("backpack_medium") || name.equals("backpack_large") || name.equals("rucksack")
             || name.endsWith("_rucksack") || id.startsWith("travelersbackpack:") && name.startsWith("travelers_backpack")
-            || matches(packs,id);
+            || PortableItems.legacy(id) || matches(packs,id);
     }
     public int decision(String id,boolean durable,boolean tool,boolean equipped,int slot) {
         boolean backpack=portable(id);

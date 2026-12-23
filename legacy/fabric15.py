@@ -5,6 +5,10 @@ root=P(sys.argv[1])
 (root/'resources').mkdir(parents=True,exist_ok=True)
 out=root/'java'
 out.mkdir(exist_ok=True)
+from screens import screen
+screen(out,'1.15.2',True)
+shutil.copy('legacy/LegacyEditor.java',out)
+shutil.copy('common/PortableItems.java',out)
 shutil.copy('legacy/Legacy.java',out)
 shutil.copy('common/DurabilityTax.java',out)
 shutil.copy('common/Soulbound.java',out)

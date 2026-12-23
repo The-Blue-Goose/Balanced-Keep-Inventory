@@ -10,7 +10,7 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.2.7'
+VERSION = '0.2.8'
 TARGETS = {
     '1.7.10':  {'Forge': 'build'},
     '1.12.2':  {'Forge': 'build'},
@@ -56,7 +56,14 @@ def check(jar, loader, version, java, tmp):
             mixins=json.loads(z.read('balanced.mixins.json'))
             for name in mixins['mixins']:
                 assert mixins['package'].replace('.','/')+'/'+name+'.class' in classes
-        if not legacy:
+        if legacy:
+            for name in ['LegacyEditor','LegacyScreen','ConfigFactory' if loader=='Forge' else 'LegacyMenu']:
+                assert 'dev/balanced/'+name+'.class' in classes
+            if loader=='Fabric':
+                meta=json.loads(z.read('fabric.mod.json'))
+                assert 'modmenu' not in meta['depends']
+                assert meta['entrypoints']['modmenu']==['dev.balanced.LegacyMenu']
+        else:
             assert 'dev/balanced/Editor.class' in classes
     home = os.environ.get(f'JAVA{java}_HOME',os.environ.get('JAVA25_HOME'))
     runtime = str(Path(home)/'bin/java') if home else 'java'

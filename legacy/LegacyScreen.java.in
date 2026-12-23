@@ -1,0 +1,89 @@
+package dev.balanced;
+
+$IMPORTS
+import java.util.List;
+import dev.balanced.LegacyEditor.Row;
+
+public final class LegacyScreen extends $Screen {
+    private final $Screen parent;
+    private final LegacyEditor model=new LegacyEditor($OLDEST);
+    private List<Row> rows;
+    private $Field input;
+    private int x,y;
+
+    public LegacyScreen($Screen parent) {
+        $SUPER
+        this.parent=parent;
+    }
+    private void button(int id,int left,int top,int width,String label) {
+        $BUTTON
+    }
+    @Override public void $INIT() {
+        x=$WIDTH/2; y=($HEIGHT-220)/2;
+        rebuild();
+    }
+    private void rebuild() {
+        $CLEAR
+        boolean editing=model.edit!=null;
+        button(100,x-144,y+195,140,editing?"Back":"Cancel");
+        if(model.draft==null) return;
+        button(101,x+4,y+195,140,editing?"Apply":"Save");
+        if(editing) {
+            String text=input==null?model.value(model.edit.key):input.$GET();
+            input=new $Field($ARGS);
+            input.$LIMIT(Math.max(32767,text.length()));
+            input.$SET(text);
+            $FOCUS
+            return;
+        }
+        input=null;
+        for(int i=0;i<LegacyEditor.TABS.length;i++)
+            if(!model.rows(i).isEmpty()) button(i,x-146+42*i,y+28,40,LegacyEditor.TABS[i]);
+        rows=model.rows(model.page);
+        for(int i=0;i<rows.size();i++)
+            button(10+i,x+1,y+53+23*i,144,model.display(rows.get(i)));
+    }
+    private void click(int id) {
+        if(model.draft==null) { closeEditor(); return; }
+        model.error="";
+        if(id==100) {
+            if(model.edit==null) { closeEditor(); return; }
+            model.edit=null;
+        } else if(id==101) {
+            if(model.edit==null) {
+                if(model.save()) closeEditor();
+                return;
+            }
+            model.accept(input.$GET());
+            if(model.edit!=null) return;
+        } else if(id<10) model.page=id;
+        else model.choose(rows.get(id-10));
+        rebuild();
+    }
+    private void closeEditor() { $CLOSE }
+    private void center(String text,int top,int color) {
+        $CENTER($FONT,text,x,y+top,color);
+    }
+    @Override public void $RENDER(int mx,int my,float partial) {
+        $BACKGROUND();
+        super.$RENDER(mx,my,partial);
+        String hint="Local defaults. Restart after saving.";
+        center("Balanced Keep Inventory / "+LegacyEditor.TABS[model.page],9,0xffd560);
+        if(input!=null) {
+            center(model.edit.label,52,0xffffff);
+            center(model.edit.hint,70,0xcccccc);
+            center(model.numeric(model.edit)?"Enter a whole number":"Comma-separated IDs, e.g. mod:item,mod:*",124,0xcccccc);
+            $DRAWFIELD
+        } else if(rows!=null) {
+            for(int i=0;i<rows.size();i++) {
+                Row row=rows.get(i);
+                int top=y+53+i*23;
+                $LEFT($FONT,row.label,x-143,top+6,0xffffff);
+                if(mx>=x-146 && mx<=x+145 && my>=top && my<top+20) hint=row.hint;
+            }
+        }
+        if(model.error.isEmpty()) center(hint,176,0xaaddff);
+        else center(model.error,176,0xff7777);
+    }
+    $EVENTS
+}

@@ -98,6 +98,18 @@ const integrations = [
  ['bags','Useful Backpacks','useful-backpacks','Tested','Cargo split and Corpse refill · 3.0.2.129'],
  ['bags','Inmis','inmis','Adapter','Fabric 1.21.1 storage adapter. Verify recovery in your pack.'],
  ['bags','Beans Backpacks (Legacy)','beans-backpacks','Limited','Whole bags only · Forge 1.20.1. No cargo split or refill.'],
+ ['bags','Thermal Expansion','thermal-expansion','Whole item','Satchels across tiers on Forge 1.7.10 and 1.12.2'],
+ ['bags','Quark','quark','Whole item','Seed pouch and Quark Oddities backpack'],
+ ['bags','Forestry','forestry','Whole item','Profession backpacks and woven tiers'],
+ ['bags','Botania','botania','Whole item','Flower pouch, including older flowerBag IDs'],
+ ['bags','Create','create','Whole item','All 16 toolbox colors'],
+ ['bags','Immersive Engineering','immersiveengineering','Whole item','Toolbox'],
+ ['bags','Supplementaries','supplementaries','Whole item','Sack and quiver'],
+ ['bags','Occultism','occultism','Whole item','Satchel'],
+ ['bags','ProjectE','https://www.curseforge.com/minecraft/mc-mods/projecte','Whole item','Alchemical bags. Shared storage stays under ProjectE control'],
+ ['bags','Actually Additions','actually-additions','Whole item','Storage bag. Excludes the void bag'],
+ ['bags','Cyclic','cyclic','Whole item','Storage bag and lunchbox'],
+ ['bags','Industrial Foregoing','industrial-foregoing','Whole item','Infinity backpack via the standard backpack name rule'],
  ['bags','Sophisticated Core','sophisticated-core','Library','Used by Sophisticated Backpacks · 1.4.5.1499'],
  ['bags','U Team Core','u-team-core','Library','Used by Useful Backpacks · 5.6.2.384'],
  ['soul','Ensorcellation','ensorcellation','Tested','Level loss, permanence and Corpse · Forge 1.20.1. Also reviewed the 1.19.2 handler.'],
@@ -134,7 +146,7 @@ function target(){
   const v=$('game').value
   const java=v.startsWith('26.')?25:v.startsWith('1.21.')?21:['1.19.2','1.20.1'].includes(v)?17:8
   $('runtime').textContent='Java '+java+' · '+$('loader').value+' · Minecraft '+v
-  $('jar').href='https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.7/BalancedKeepInventory-'+$('loader').value+'-'+v+'-0.2.7.jar'
+  $('jar').href='https://github.com/The-Blue-Goose/Balanced-Keep-Inventory/releases/download/v0.2.8/BalancedKeepInventory-'+$('loader').value+'-'+v+'-0.2.8.jar'
 }
 function populate(){
   const list=versions[$('loader').value], previous=$('game').value
